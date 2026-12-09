@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class AridLandforms {
 
-    private static final FastNoiseLite MESA_ZONE = noise(7401, 1f / 6000f, 2);
+    private static final FastNoiseLite MESA_ZONE = noise(7401, 1f / 60000f, 3);
     private static final FastNoiseLite MESA_STEP = noise(7402, 1f / 1800f, 1);
     private static final FastNoiseLite MESA_PHASE = noise(7403, 1f / 2500f, 1);
     private static final FastNoiseLite CANYON_ZONE = noise(7404, 1f / 8000f, 2);
@@ -41,8 +41,12 @@ public final class AridLandforms {
             DUNE_WINDWARD = 0.65f, DUNE_WARP_M = 550f;
     private static final FastNoiseLite HOODOO_ZONE = noise(7410, 1f / 700f, 2);
 
-    /** Zone noise levels (2-octave simplex; 0.55 leaves ~10% of the world in the zone, 0.6 ~7%): higher = rarer. */
-    static final float MESA_ZONE_LEVEL = 0.6f, CANYON_ZONE_LEVEL = 0.55f, ERG_ZONE_LEVEL = 0.0f, HOODOO_ZONE_LEVEL = 0.2f;
+    /**
+     * Zone noise levels (2-octave simplex; 0.55 leaves ~10% of the world in the zone, 0.6 ~7%): higher = rarer. Mesa
+     * zones are whole red-desert provinces tens of kilometres across since Dec 8 (Calvin: "a vast desert rather than a
+     * small patch"; they were blobs of ~2 km), over about an eighth of the world, where its climate is hot and dry.
+     */
+    static final float MESA_ZONE_LEVEL = 0.42f, CANYON_ZONE_LEVEL = 0.55f, ERG_ZONE_LEVEL = 0.0f, HOODOO_ZONE_LEVEL = 0.2f;
     /** Canyon half-width (native pixels) for a stream, a river and a main river (times 0.8-1.2 by channel). */
     static final float CANYON_HW_STREAM = 6f, CANYON_HW_RIVER = 10f, CANYON_HW_MAIN = 14f;
     /** How far past its half-width (fraction) a canyon segment is looked at; its profile is far above any rim there. */
@@ -90,7 +94,7 @@ public final class AridLandforms {
     // ---- Mesas ----
 
     /**
-     * Terraces hot, arid hills into mesas.
+     * Red desert (the badlands mesa biome) over the hot, arid ground of the mesa zones, its hills terraced into mesas.
      *
      * @param climate the tile's climate (temperature at 0, precipitation at 2 * H * W)
      */
@@ -98,15 +102,20 @@ public final class AridLandforms {
                              int W, float metresPerBlock) {
         if (climate == null) return;
         int HW = H * W;
+        float[] at = new float[2];
         for (int k = 0; k < HW; k++) {
             float e = elev[k];
-            if (e < 250f || BiomeClassifier.isOceanBiome(biomes[k])) continue;
+            if (e < 4f || BiomeClassifier.isOceanBiome(biomes[k])) continue;
             float a = hotArid(climate[k], climate[2 * HW + k], climate[HW + k]);
             if (a <= 0f) continue;
             int r = k / W, c = k % W;
             float wx = (j1 + c) * metresPerBlock, wz = (i1 + r) * metresPerBlock;
-            float zone = smoothstep(MESA_ZONE_LEVEL, MESA_ZONE_LEVEL + 0.12f, MESA_ZONE.GetNoise(wx, wz));
+            BiomePatches.warp(wx, wz, at);
+            float zone = smoothstep(MESA_ZONE_LEVEL, MESA_ZONE_LEVEL + 0.05f, MESA_ZONE.GetNoise(at[0], at[1]));
             if (zone <= 0f) continue;
+            boolean desert = isDryGround(biomes[k]);
+            if (desert && zone * a > 0.3f) biomes[k] = RegionalBiomes.BADLANDS_MESA;
+            if (!desert) continue;
             float raw = zone * a * smoothstep(250f, 500f, e);
             // Full strength over most of a mesa zone: half-strength terraces were low ledges like ripples (Calvin, Oct 26).
             float w = smoothstep(0.15f, 0.5f, raw);
@@ -123,8 +132,17 @@ public final class AridLandforms {
             float g = f < 0.95f ? 0.05f * f / 0.95f : 0.05f + 0.95f * smoothstep(0.95f, 1f, f);
             float terraced = off + step * (fl + g);
             elev[k] = e + (terraced - e) * w;
-            if (raw > 0.3f) biomes[k] = RegionalBiomes.BADLANDS_MESA;
         }
+    }
+
+    /** Open, dry ground the red desert can take over: not forests, shores, river woods, oases or other landforms. */
+    private static boolean isDryGround(short b) {
+        return b == BiomeClassifier.DESERT || b == BiomeClassifier.GROVE || b == BiomeClassifier.SAVANNA
+                || b == BiomeClassifier.SAVANNA_PLATEAU || b == BiomeClassifier.WINDSWEPT_SAVANNA
+                || b == BiomeClassifier.WINDSWEPT_HILLS || b == BiomeClassifier.WINDSWEPT_GRAVELLY_HILLS
+                || b == BiomeClassifier.STONY_PEAKS || b == BiomeClassifier.SUNFLOWER_PLAINS || b == RegionalBiomes.STEPPE
+                || b == RegionalBiomes.TALLGRASS_PRAIRIE || b == RegionalBiomes.ROCKY_DESERT
+                || b == RegionalBiomes.PAINTED_MOUNTAINS || b == RegionalBiomes.MEDITERRANEAN_SCRUB;
     }
 
     // ---- Canyons ----
@@ -358,12 +376,14 @@ public final class AridLandforms {
      */
     public static void yellowstoneBiomes(short[] biomes, Field field, int i1, int j1, int H, int W, int scale) {
         float res = WorldPipelineModelConfig.nativeResolution(), metresPerBlock = res / scale;
+        float[] at = new float[2];
         float ring = 4f * scale;   // four native pixels, inside every tile's model-ground margin
         for (int r = 0; r < H; r++) {
             for (int c = 0; c < W; c++) {
                 float cz = i1 + r + 0.5f, cx = j1 + c + 0.5f;
+                BiomePatches.warp(cx * metresPerBlock, cz * metresPerBlock, at);
                 float zone = smoothstep(YELLOWSTONE_ZONE_LEVEL, YELLOWSTONE_ZONE_LEVEL + 0.1f,
-                        YELLOWSTONE_ZONE.GetNoise(cx * metresPerBlock, cz * metresPerBlock));
+                        YELLOWSTONE_ZONE.GetNoise(at[0], at[1]));
                 if (zone <= 0f) continue;
                 int k = r * W + c;
                 short b = biomes[k];

@@ -14,12 +14,22 @@ public final class BiomeClassifier {
     private static final FastNoiseLite SNOW_NOISE, SNOW_NOISE_FINE;
 
     static {
-        TEMP_NOISE = makeFnl(12345, 1f/500f, 3, 2f, 0.5f);
-        TEMP_NOISE_FINE = makeFnl(54321, 1f/128f, 2, 2f, 0.5f);
+        // Dec 8: octaves down to a few blocks (they stopped at 64-125), so climate borders are ragged at every size
+        // instead of long smooth curves.
+        TEMP_NOISE = makeFnl(12345, 1f/500f, 6, 2f, 0.55f);
+        TEMP_NOISE_FINE = makeFnl(54321, 1f/128f, 4, 2f, 0.55f);
         PRECIP_NOISE = makeFnl(12345, 1f/500f, 5, 2f, 0.5f);
-        SNOW_NOISE = makeFnl(12345, 1f/500f, 3, 2f, 0.5f);
-        SNOW_NOISE_FINE = makeFnl(54321, 1f/128f, 2, 2f, 0.5f);
+        SNOW_NOISE = makeFnl(12345, 1f/500f, 5, 2f, 0.5f);
+        SNOW_NOISE_FINE = makeFnl(54321, 1f/128f, 4, 2f, 0.5f);
     }
+
+    /** Wander of the classifier's height lines (about -1..1), in world metres. */
+    private static final FastNoiseLite HEIGHT_JITTER = BiomePatches.fbm(24601, 1f / 6000f, 7, 0.55f);
+
+    /** Local wobble of temperature and rain (world metres), so the borders they draw are ragged (Dec 8). */
+    private static final FastNoiseLite EDGE_TEMP = BiomePatches.fbm(8111, 1f / 5000f, 6, 0.55f);
+    private static final FastNoiseLite EDGE_RAIN = BiomePatches.fbm(8222, 1f / 5000f, 6, 0.55f);
+    private static final float EDGE_TEMP_C = 0.9f, EDGE_RAIN_SHARE = 0.18f;
 
     private static FastNoiseLite makeFnl(int seed, float freq, int oct, float lac, float gain) {
         FastNoiseLite fnl = new FastNoiseLite(seed);
@@ -91,6 +101,15 @@ public final class BiomeClassifier {
     public static short[] classify(float[] elev, float[] climate, int i0, int j0,
                                     float[] elevPadded, int H, int W, float pixelSizeM, long seed,
                                     float[] riverDist, float[] mainDist) {
+        return classify(elev, climate, i0, j0, elevPadded, H, W, pixelSizeM, seed, riverDist, mainDist, null);
+    }
+
+    /**
+     * As above; {@code snowOut} (H * W, or null) is set where the climate keeps snow on level ground, whatever the slope.
+     */
+    public static short[] classify(float[] elev, float[] climate, int i0, int j0,
+                                    float[] elevPadded, int H, int W, float pixelSizeM, long seed,
+                                    float[] riverDist, float[] mainDist, boolean[] snowOut) {
         short[] out = new short[H * W];
         for (int i = 0; i < H * W; i++) out[i] = PLAINS;
 
@@ -109,10 +128,10 @@ public final class BiomeClassifier {
                 float nx = j0 + c, ny = i0 + r;
                 float tnc = TEMP_NOISE.GetNoise(nx, ny);
                 float tnf = TEMP_NOISE_FINE.GetNoise(nx, ny);
-                tempNoise[idx] = 0.4f * tnc + 0.2f * tnf;
+                tempNoise[idx] = 0.4f * tnc + 0.2f * tnf + EDGE_TEMP_C * EDGE_TEMP.GetNoise(nx * pixelSizeM, ny * pixelSizeM);
 
                 float pn = PRECIP_NOISE.GetNoise(nx, ny);
-                precipNoiseFact[idx] = 1.0f + 0.2f * pn;
+                precipNoiseFact[idx] = (1.0f + 0.2f * pn) * (1f + EDGE_RAIN_SHARE * EDGE_RAIN.GetNoise(nx * pixelSizeM, ny * pixelSizeM));
 
                 float snc = SNOW_NOISE.GetNoise(nx, ny);
                 float snf = SNOW_NOISE_FINE.GetNoise(nx, ny);
@@ -127,6 +146,7 @@ public final class BiomeClassifier {
         BiomePatches patches = BiomePatches.forSeed(seed);
         RegionalBiomes regional = RegionalBiomes.forSeed(seed);
         RegionalBiomes.Px px = new RegionalBiomes.Px();
+        float[] warped = new float[2];
 
         // Process per-pixel
         for (int r = 0; r < H; r++) {
@@ -196,12 +216,17 @@ public final class BiomeClassifier {
                 // Snow classification
                 float snowTemp = temp + snowNoise[idx];
                 boolean isSteep = slope > 0.78f;
-                boolean hasSnow = snowTemp < 0f && precip > 150f && !isSteep;
+                boolean snowClimate = snowTemp < 0f && precip > 150f;
+                boolean hasSnow = snowClimate && !isSteep;
+                if (snowOut != null) snowOut[idx] = snowClimate && elevVal >= 0f;
 
                 // Elevation/temp bands
+                float xm = (j0 + c) * pixelSizeM, zm = (i0 + r) * pixelSizeM;
+                float heightJitter = HEIGHT_JITTER.GetNoise(xm, zm);
                 boolean isOcean   = elevVal < 0f;
-                boolean mountains = altM > 2500f;
-                boolean lowland   = altM < 200f;
+                // The height lines wander (a swamp's edge was the 200 m contour, dead straight along an even coast).
+                boolean mountains = altM > 2500f + 120f * heightJitter;
+                boolean lowland   = altM < 200f + 130f * heightJitter;
                 boolean frozen    = temp < -5f;
                 boolean cold      = temp >= -5f && temp < 5f;
                 boolean cool      = temp >= 5f  && temp < 12f;
@@ -274,12 +299,14 @@ public final class BiomeClassifier {
 
                 // Sub-biome patches inside the biome chosen above (world metres, so the same at every scale).
                 if (!isOcean && !arctic) {
-                    float xm = (j0 + c) * pixelSizeM, zm = (i0 + r) * pixelSizeM;
+                    // Every patch field is read at a warped position, so their borders are ragged (BiomePatches#warp).
+                    BiomePatches.warp(xm, zm, warped);
+                    float wx = warped[0], wz = warped[1];
                     short base = biome;
-                    biome = patches.apply(biome, xm, zm, altM, slope, temp, treeMoisture, effTreeMoisture, bareThreshold);
+                    biome = patches.apply(biome, wx, wz, xm, zm, altM, slope, temp, treeMoisture, effTreeMoisture, bareThreshold);
                     // Real-world biomes (v1.2) where the v1.1 patches left the classifier's biome.
                     if (biome == base) {
-                        px.xm = xm; px.zm = zm; px.altM = altM; px.slope = slope; px.temp = temp; px.tSeason = tSeason;
+                        px.xm = wx; px.zm = wz; px.altM = altM; px.slope = slope; px.temp = temp; px.tSeason = tSeason;
                         px.precip = precip; px.pCV = pCV; px.treeMoisture = treeMoisture;
                         px.effMoisture = effTreeMoisture; px.growingSeason = growingSeason;
                         biome = regional.apply(biome, px);

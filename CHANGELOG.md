@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.7 (Minecraft 26.3)
+
+### Rivers and lakes
+- Far fewer streams, above all in wet country and at small world scales, and streams on plains join into bigger rivers instead of running side by side to the sea. Rivers crossing long plains also end abruptly much less often. New setting `rivers.density` (default 1; 2 = about twice as many, 0.5 = about half).
+- Lakes in groves (this mod's dry grassland) no longer freeze.
+- Where a lake is only partly in snow country, its ice ends along the snow line in a ragged curve, never in straight lines and right angles.
+
+### Biomes
+- Biome borders are ragged and irregular instead of smooth ovals. Pale gardens keep their shape.
+- The red badlands desert comes as vast deserts tens of kilometres across instead of small patches, and painted mountains as whole ranges.
+
+These change new chunks only; in an existing world, rivers and biomes won't line up where new chunks meet old ones.
+
 ## 1.0.5 (Minecraft 26.3)
 
 ### Rivers and lakes

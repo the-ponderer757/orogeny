@@ -17,6 +17,27 @@ public final class RiverMap {
         public float streamQ = 2400f, riverQ = 9000f, mainQ = 25000f;
         /** Only upstream area within this many flow steps counts (keeps regions seamless). */
         public int flowSteps = 80;
+        /**
+         * Adapts the thresholds to a world of {@code scale} blocks per native pixel (Calvin, Dec 8: too many rivers, above
+         * all in small-scale worlds). A stream is at least two or three blocks wide at any scale, so the same network that
+         * is sparse at scale 6 covers the ground at scale 1 or 2: smaller scales need a bigger catchment per channel.
+         * {@code density} (rivers.density) divides the catchments: 2 = twice as easily a stream, 0.5 = half. The flow is
+         * counted further upstream to match, well past a typical catchment of that size, or a river crossing a long
+         * plain would fall back under the threshold and dry up.
+         */
+        public Params forScale(int scale, float density) {
+            float f = SCALE_FACTOR[Math.max(1, Math.min(6, scale)) - 1] / density;
+            streamQ *= f;
+            // Rivers and main rivers thin out more slowly than streams: fewer channels, but bigger ones.
+            float g = (float) Math.sqrt(f);
+            riverQ = Math.max(riverQ * g, streamQ * 1.5f);
+            mainQ = Math.max(mainQ * g, riverQ * 1.5f);
+            flowSteps = 224;
+            return this;
+        }
+
+        private static final float[] SCALE_FACTOR = {6f, 5.2f, 4.6f, 4.2f, 3.9f, 3.6f};
+
         /** Minimum lake size (native pixels) and depth (metres of fill). */
         public int lakeMinArea = 150;
         /**
@@ -72,6 +93,16 @@ public final class RiverMap {
     static {
         JITTER.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         JITTER.SetFrequency(1f / 9f);
+    }
+
+    /** The field that streams on gentle ground gather along (DrainageNetwork#route), with a slope of about 1 per pixel. */
+    private static final FastNoiseLite GUIDE = new FastNoiseLite(1777);
+    private static final float GUIDE_WAVELENGTH = 280f, GUIDE_SCALE = GUIDE_WAVELENGTH / 4f;
+    static {
+        GUIDE.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+        GUIDE.SetFrequency(1f / GUIDE_WAVELENGTH);
+        GUIDE.SetFractalType(FastNoiseLite.FractalType.FBm);
+        GUIDE.SetFractalOctaves(4);
     }
 
     private RiverMap() { }
@@ -194,7 +225,9 @@ public final class RiverMap {
                 }
                 routing[i] = e;
                 float precip = climate != null ? Math.max(0f, climate[2 * n + i]) : 800f;
-                float ro = Math.max(0.05f, Math.min(3f, precip / 800f));
+                // Wet country drains more through the ground and its plants, not through ever more channels: past 800 mm the
+                // runoff grows with the square root (it was linear up to 3, which combed jungles with streams; Dec 8).
+                float ro = precip <= 800f ? Math.max(0.05f, precip / 800f) : Math.min(1.6f, (float) Math.sqrt(precip / 800f));
                 // Mountains wring rain and snowmelt out of the air even in a dry climate, so high ground never yields
                 // less than a moderate runoff (otherwise whole mountain valleys in dry regions had no streams at all).
                 // The floor itself shrinks in a desert (Calvin, Nov 1: a hyper-arid coastal range was combed with
@@ -210,7 +243,10 @@ public final class RiverMap {
             }
         }
 
-        DrainageNetwork net = DrainageNetwork.compute(routing, runoff, H, W, 0f, true, null, i0, j0);
+        float[] guide = new float[n];
+        for (int r = 0; r < H; r++)
+            for (int c = 0; c < W; c++) guide[r * W + c] = GUIDE_SCALE * GUIDE.GetNoise(j0 + c, i0 + r);
+        DrainageNetwork net = DrainageNetwork.compute(routing, runoff, H, W, 0f, true, null, i0, j0, guide);
         boolean[] lake = new boolean[n];
         boolean[] seen = new boolean[n];
         int[] stack = new int[n];
@@ -241,7 +277,7 @@ public final class RiverMap {
                 if (!sinks[pit]) { sinks[pit] = true; spill[pit] = net.filled[pit]; added = true; }
             }
             if (!added) break;
-            net = DrainageNetwork.compute(routing, runoff, H, W, 0f, true, sinks, i0, j0);
+            net = DrainageNetwork.compute(routing, runoff, H, W, 0f, true, sinks, i0, j0, guide);
         }
         float[] q = net.limitedDischarge(runoff, p.flowSteps);
         byte[] out = new byte[n];

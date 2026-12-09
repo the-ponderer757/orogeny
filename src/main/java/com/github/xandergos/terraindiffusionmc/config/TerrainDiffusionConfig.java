@@ -119,6 +119,8 @@ public final class TerrainDiffusionConfig {
     public static float riverStreamThreshold() { return readFloat("rivers.stream_threshold", 2400f); }
     public static float riverRiverThreshold() { return readFloat("rivers.river_threshold", 9000f); }
     public static float riverMainThreshold() { return readFloat("rivers.main_threshold", 25000f); }
+    /** How readily channels form: 1 = the default, 2 = about twice the streams, 0.5 = about half. */
+    public static float riverDensity() { return Math.max(0.1f, Math.min(10f, readFloat("rivers.density", 1f))); }
     /** Water freezes only above this height (metres of terrain elevation) and inside snowy biomes; 0 = biome only. */
     public static float riverFreezeHeightMetres() { return readFloat("rivers.freeze_height_m", 3500f); }
     /** Rivers and lakes freezing at all (above rivers.freeze_height_m). Off by default. */

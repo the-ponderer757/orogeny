@@ -83,16 +83,8 @@ public final class LocalTerrainProvider {
          * go); null if the tile has none.
          */
         public byte[][] oceanTags;
-        /**
-         * Mean annual air temperature per column (degrees C, rounded; the climate's own field, no biome noise); null if
-         * the tile was built without a climate. A lake with only bare rock round it freezes over below 0 (world.RiverWaterPlacer).
-         */
-        public byte[][] tempC;
-        /**
-         * Per column, whether its lake freezes over (computed once per tile by world.RiverWaterPlacer, from the biomes
-         * the whole lake lies in); null until then.
-         */
-        public volatile boolean[][] lakeIce;
+        /** Per column, whether a lake there freezes over (see {@link #lakeIce}); null if the tile has no climate. */
+        public boolean[][] lakeIce;
 
         public HeightmapData(short[][] heightmap, short[][] biomeIds, int width, int height) {
             this.heightmap = heightmap;
@@ -569,21 +561,31 @@ public final class LocalTerrainProvider {
     // =========================================================================
 
     private static RiverService riverService;
+    /** The world scale {@link #riverService} was made for. */
+    private static int riverScale;
+
+    /** The hydrology settings for the current world: the config's, adapted to its scale (RiverMap.Params#forScale). */
+    public static RiverMap.Params adaptToWorld(RiverMap.Params p) {
+        return p.forScale(Math.max(1, WorldScaleManager.getCurrentScale()), TerrainDiffusionConfig.riverDensity());
+    }
 
     private static synchronized RiverService rivers() {
-        if (riverService == null) {
+        int scale = Math.max(1, WorldScaleManager.getCurrentScale());
+        if (riverService == null || riverScale != scale) {
+            riverScale = scale;
             RiverMap.Params p = new RiverMap.Params();
             p.streamQ = TerrainDiffusionConfig.riverStreamThreshold();
             p.riverQ = TerrainDiffusionConfig.riverRiverThreshold();
             p.mainQ = TerrainDiffusionConfig.riverMainThreshold();
+            adaptToWorld(p);
             p.maxElevM = TerrainDiffusionConfig.riverMaxHeightMetres();
             p.lakeMinArea = TerrainDiffusionConfig.lakeMinArea();
             p.lakeMinDepth = TerrainDiffusionConfig.lakeMinDepth();
-            int margin = Math.max(TerrainDiffusionConfig.riverMargin(), p.flowSteps + 8);
+            int margin = Math.max(TerrainDiffusionConfig.riverMargin(), p.flowSteps + 16);
             riverService = new RiverService(TerrainDiffusionConfig.riverRegionSize(), margin, p);
         }
         // The lakes are fitted to the block ground of the current world's scale (RiverMap.Params#blockScale).
-        riverService.params().blockScale = Math.max(1, WorldScaleManager.getCurrentScale());
+        riverService.params().blockScale = scale;
         return riverService;
     }
 
@@ -1181,8 +1183,9 @@ public final class LocalTerrainProvider {
         }
 
         float[][] rd = riverDistances(elevFlat, i1, j1, H, W, 1);
+        boolean[] snow = new boolean[H * W];
         short[] biomeFlat = BiomeClassifier.classify(elevFlat, climate, i1, j1, elevPadded, H, W, NATIVE_RESOLUTION, getSeed(),
-                rd == null ? null : rd[0], rd == null ? null : rd[1]);
+                rd == null ? null : rd[0], rd == null ? null : rd[1], snow);
         CoastShaper.apply(elevMargin2D, M, M, H, W, 1, i1, j1, climate, elevFlat, biomeFlat,
                 riverMouthMask(elevFlat, i1, j1, H, W, 1));
         DeltaShaper.apply(deltaPlansNear(elevFlat, i1, j1, H, W, 1), elevFlat, biomeFlat, climate, i1, j1, H, W, 1);
@@ -1198,7 +1201,7 @@ public final class LocalTerrainProvider {
                 : null;
         HeightmapData data = buildHeightmapData(elevFlat, biomeFlat, H, W);
         data.oceanTags = blockTags1;
-        data.tempC = temperatureGrid(climate, H, W);
+        data.lakeIce = lakeIce(snow, biomeFlat, H, W);
         if (ice != null) {
             data.iceTop = ice.iceTop();
             data.glacier = ice.kind();
@@ -1265,8 +1268,9 @@ public final class LocalTerrainProvider {
 
         t0 = TerraPerf.start();
         float[][] rd = riverDistances(elevSmooth, i1, j1, H, W, scale);
+        boolean[] snow = new boolean[H * W];
         short[] biomeFlat = BiomeClassifier.classify(elevSmooth, climate, i1, j1, elevPadded, H, W, pixelSizeM, getSeed(),
-                rd == null ? null : rd[0], rd == null ? null : rd[1]);
+                rd == null ? null : rd[0], rd == null ? null : rd[1], snow);
         TerraPerf.end("tile.biomes", t0);
         t0 = TerraPerf.start();
         CoastShaper.apply(elevUp, cropI1, cropJ1, H, W, scale, i1, j1, climate, elevOut, biomeFlat,
@@ -1287,7 +1291,7 @@ public final class LocalTerrainProvider {
                 : null;
         HeightmapData data = buildHeightmapData(elevOut, biomeFlat, H, W);
         data.oceanTags = blockTagsUp;
-        data.tempC = temperatureGrid(climate, H, W);
+        data.lakeIce = lakeIce(snow, biomeFlat, H, W);
         if (ice != null) {
             data.iceTop = ice.iceTop();
             data.glacier = ice.kind();
@@ -1929,14 +1933,24 @@ public final class LocalTerrainProvider {
         return a;
     }
 
-    /** The climate's temperature channel per column, rounded to whole degrees C (see {@link HeightmapData#tempC}). */
-    private static byte[][] temperatureGrid(float[] climate, int H, int W) {
-        if (climate == null || climate.length < H * W) return null;
-        byte[][] t = new byte[H][W];
-        for (int r = 0; r < H; r++)
-            for (int c = 0; c < W; c++)
-                t[r][c] = (byte) Math.max(-128, Math.min(127, Math.round(climate[r * W + c])));
-        return t;
+    /**
+     * Where lakes freeze over: wherever the classifier's snow line puts snow on the ground ({@code snow}), except in the
+     * cold biomes that get no lasting snow. Column by column, from the same climate and noise as the snowy biomes, so
+     * the ice ends along the same ragged line as the snow on the shore and tiles agree at their edges. (It was one vote
+     * per lake and tile, so a lake over a tile's edge had ice cut off dead straight there; Calvin, Dec 8.) Takes the
+     * biomes from before the river carver. Grove is this mod's dry grassland, not vanilla's snowy grove: never ice.
+     */
+    private static boolean[][] lakeIce(boolean[] snow, short[] biomes, int H, int W) {
+        boolean[][] ice = new boolean[H][W];
+        for (int k = 0; k < H * W; k++) {
+            if (!snow[k]) continue;
+            short b = biomes[k];
+            ice[k / W][k % W] = b != BiomeClassifier.GROVE && b != RegionalBiomes.TUNDRA && b != RegionalBiomes.POLAR_DESERT
+                    && b != RegionalBiomes.TREELINE && b != RegionalBiomes.YELLOWSTONE && b != RegionalBiomes.YOSEMITE
+                    && b != RegionalBiomes.YOSEMITE_LOWLANDS && b != RegionalBiomes.GEOTHERMAL && b != RegionalBiomes.VOLCANO
+                    && b != RegionalBiomes.LAVA_FIELDS;
+        }
+        return ice;
     }
 
     private static HeightmapData buildHeightmapData(float[] elevFlat, short[] biomeFlat, int H, int W) {

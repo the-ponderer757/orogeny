@@ -93,7 +93,7 @@ final class BiomePatches {
         sunflower = new Patch(s + 102, SMALL_SIZE_M);
         cherry = new Patch(s + 103, SMALL_SIZE_M);
         dark = new Patch(s + 104, FOREST_SIZE_M);
-        pale = new Patch(s + 105, PALE_SIZE_M);
+        pale = new Patch(s + 105, PALE_SIZE_M, true);
         dappled = new Patch(s + 106, FOREST_SIZE_M);
         birch = new Patch(s + 107, FOREST_SIZE_M);
         oldBirch = new Patch(s + 108, SMALL_SIZE_M);
@@ -120,8 +120,10 @@ final class BiomePatches {
      * The patch biome for one pixel, or {@code base} unchanged.
      *
      * @param base          the classifier's biome
-     * @param xm            world X in metres
-     * @param zm            world Z in metres
+     * @param xm            world X in metres, warped ({@link #warp})
+     * @param zm            world Z in metres, warped
+     * @param trueXm        world X in metres
+     * @param trueZm        world Z in metres
      * @param altM          elevation above sea level (metres, ≥ 0)
      * @param slope         slope ratio (rise over run)
      * @param temp          temperature (°C, with the classifier's noise)
@@ -129,7 +131,7 @@ final class BiomePatches {
      * @param effMoisture   tree moisture × growing season factor
      * @param bareThreshold slope above which ground is bare
      */
-    short apply(short base, float xm, float zm, float altM, float slope, float temp,
+    short apply(short base, float xm, float zm, float trueXm, float trueZm, float altM, float slope, float temp,
                 float treeMoisture, float effMoisture, float bareThreshold) {
         switch (base) {
             case BiomeClassifier.GROVE:
@@ -150,7 +152,7 @@ final class BiomePatches {
                         * (1f - ramp(slope, 0.3f, 0.5f));
                 // The pale garden's suitability is flattened (it reaches full strength well inside the dark forest's
                 // climate) so its edges don't shrink a blob to slivers.
-                if (sd > 0f && pale.in(xm, zm, PALE_SHARE * Math.min(1f, sd * 2f))) return BiomeClassifier.PALE_GARDEN;
+                if (sd > 0f && pale.in(trueXm, trueZm, PALE_SHARE * Math.min(1f, sd * 2f))) return BiomeClassifier.PALE_GARDEN;
                 if (sd > 0f && dark.in(xm, zm, DARK_SHARE * sd)) return BiomeClassifier.DARK_FOREST;
                 float sb = (1f - ramp(temp, 15f, 18f)) * ramp(treeMoisture, 0.6f, 0.8f);
                 if (sb > 0f && birch.in(xm, zm, BIRCH_SHARE * sb)) {
@@ -261,43 +263,75 @@ final class BiomePatches {
         return t <= 0f ? 0f : t >= 1f ? 1f : t;
     }
 
+    // ---- Borders ----
+
+    /**
+     * Patch borders (Calvin, Dec 8: patches were ovals; real biomes have ragged, random edges). A patch is where a noise
+     * is above a level, and round a noise's peak that is an oval. So every patch field is read at a position pushed about
+     * by two more noises: long swells that bend and stretch the patches, and octaves below them, down to tens of
+     * metres, that break up the edge. The push is a wavelength-proportional distance at each octave, so a border looks
+     * as ragged zoomed in as out. The pale garden is left as it was.
+     */
+    private static final float WARP_M = 9000f * SIZE / 2.5f, WARP_AMP_M = WARP_M * 0.36f;
+    private static final FastNoiseLite WARP_X = fbm(31337, 1f / WARP_M, 7, 0.52f), WARP_Z = fbm(73313, 1f / WARP_M, 7, 0.52f);
+
+    /** The position (metres) to read biome zones at for world position (xm, zm), into {@code out}. */
+    static void warp(float xm, float zm, float[] out) {
+        out[0] = xm + WARP_AMP_M * WARP_X.GetNoise(xm, zm);
+        out[1] = zm + WARP_AMP_M * WARP_Z.GetNoise(xm, zm);
+    }
+
     static FastNoiseLite fbm(int seed, float freq, int octaves) {
+        return fbm(seed, freq, octaves, SMOOTH_GAIN);
+    }
+
+    static FastNoiseLite fbm(int seed, float freq, int octaves, float gain) {
         FastNoiseLite n = new FastNoiseLite(seed);
         n.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
         n.SetFrequency(freq);
         n.SetFractalType(FastNoiseLite.FractalType.FBm);
         n.SetFractalOctaves(octaves);
         n.SetFractalLacunarity(2f);
-        n.SetFractalGain(PATCH_GAIN);
+        n.SetFractalGain(gain);
         return n;
     }
 
-    /** Fractal gain of the patch noises: lower gives smoother patch edges with fewer stray specks. */
-    private static final float PATCH_GAIN = 0.4f;
+    /** Fractal gain and octaves of the patch noises, and of the smooth-edged ones (pale garden). */
+    private static final float PATCH_GAIN = 0.5f, SMOOTH_GAIN = 0.4f;
+    private static final int PATCH_OCTAVES = 4, SMOOTH_OCTAVES = 3;
 
     /**
-     * One patch field: a 3-octave noise and the empirical distribution of its values, so a share converts to a
-     * threshold exactly. The distribution doesn't depend on the seed, so it is sampled once for all patches.
+     * One patch field: a noise and the empirical distribution of its values, so a share converts to a threshold
+     * exactly. The distribution doesn't depend on the seed, so it is sampled once for all patches.
      */
     static final class Patch {
         private final FastNoiseLite noise;
+        private final float[] quantiles;
 
         Patch(int seed, float sizeM) {
-            noise = fbm(seed, 1f / (sizeM * SIZE), 3);
+            this(seed, sizeM, false);
+        }
+
+        Patch(int seed, float sizeM, boolean smooth) {
+            noise = smooth ? fbm(seed, 1f / (sizeM * SIZE), SMOOTH_OCTAVES, SMOOTH_GAIN)
+                    : fbm(seed, 1f / (sizeM * SIZE), PATCH_OCTAVES, PATCH_GAIN);
+            quantiles = smooth ? SMOOTH_QUANTILES : QUANTILES;
         }
 
         /** True if the noise at (x, z) is in the top {@code share} of its range. */
         boolean in(float xm, float zm, float share) {
             if (share <= 0f) return false;
-            return noise.GetNoise(xm, zm) > threshold(share);
+            if (share >= 1f) return true;
+            int k = (int) ((1f - share) * (quantiles.length - 1));
+            return noise.GetNoise(xm, zm) > quantiles[Math.max(0, Math.min(quantiles.length - 1, k))];
         }
     }
 
-    /** Sorted samples of a 3-octave OpenSimplex2 FBm field (unit frequency), for share → threshold. */
-    private static final float[] QUANTILES;
+    /** Sorted samples of the patch noises (unit frequency), for share → threshold. */
+    private static final float[] QUANTILES = quantiles(fbm(1, 1f, PATCH_OCTAVES, PATCH_GAIN));
+    private static final float[] SMOOTH_QUANTILES = quantiles(fbm(1, 1f, SMOOTH_OCTAVES, SMOOTH_GAIN));
 
-    static {
-        FastNoiseLite n = fbm(1, 1f, 3);
+    private static float[] quantiles(FastNoiseLite n) {
         int side = 160;
         float[] v = new float[side * side];
         // Sample on a jittered grid spanning many wavelengths so the histogram is the field's, not a few blobs'.
@@ -307,12 +341,6 @@ final class BiomePatches {
             }
         }
         Arrays.sort(v);
-        QUANTILES = v;
-    }
-
-    static float threshold(float share) {
-        if (share >= 1f) return -Float.MAX_VALUE;
-        int k = (int) ((1f - share) * (QUANTILES.length - 1));
-        return QUANTILES[Math.max(0, Math.min(QUANTILES.length - 1, k))];
+        return v;
     }
 }

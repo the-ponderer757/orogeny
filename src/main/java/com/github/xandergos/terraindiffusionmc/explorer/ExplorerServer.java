@@ -347,13 +347,13 @@ public final class ExplorerServer {
         try { return Float.parseFloat(q.getOrDefault(key, "")); } catch (Exception e) { return def; }
     }
 
-    /** River and lake classes (RiverMap.NONE..LAKE) and elevation over a window, computed with a 192 px margin. */
+    /** River and lake classes (RiverMap.NONE..LAKE) and elevation over a window, computed with a margin. */
     private record RiverWindow(byte[] cls, float[] elev) {
     }
 
     private static RiverWindow riverClasses(int i1, int j1, int H, int W,
             com.github.xandergos.terraindiffusionmc.hydrology.RiverMap.Params params) throws Exception {
-        final int margin = 192;
+        final int margin = Math.max(192, params.flowSteps + 16);
         int HH = H + 2 * margin, WW = W + 2 * margin;
         float[][] out = LocalTerrainProvider.getPipelineData(
                 i1 - margin, j1 - margin, i1 + H + margin, j1 + W + margin, true);
@@ -403,7 +403,7 @@ public final class ExplorerServer {
         BiomeView v = lastBiomeView;
         if (v != null && v.seed() == seed && v.i1() == i1 && v.j1() == j1 && v.H() == H && v.W() == W) return v;
         BiomeMap.Result res = LocalTerrainProvider.getBiomeMap(i1, j1, i1 + H, j1 + W);
-        RiverWindow rw = riverClasses(i1, j1, H, W, new com.github.xandergos.terraindiffusionmc.hydrology.RiverMap.Params());
+        RiverWindow rw = riverClasses(i1, j1, H, W, LocalTerrainProvider.adaptToWorld(new com.github.xandergos.terraindiffusionmc.hydrology.RiverMap.Params()));
         boolean[] water = new boolean[H * W];
         for (int i = 0; i < H * W; i++) {
             water[i] = rw.cls()[i] != com.github.xandergos.terraindiffusionmc.hydrology.RiverMap.NONE
@@ -670,6 +670,7 @@ public final class ExplorerServer {
                 params.mainQ   = getFloat(q, "mq", params.mainQ);
                 params.lakeMinArea  = (int) getFloat(q, "la", params.lakeMinArea);
                 params.lakeMinDepth = getFloat(q, "ld", params.lakeMinDepth);
+                LocalTerrainProvider.adaptToWorld(params);
                 byte[] png = riversPng(centerI - half, centerJ - half, H, W, params);
                 ex.getResponseHeaders().set("Content-Type", "image/png");
                 ex.sendResponseHeaders(200, png.length);

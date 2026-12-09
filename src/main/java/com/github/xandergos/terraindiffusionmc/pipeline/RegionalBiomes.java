@@ -62,7 +62,7 @@ public final class RegionalBiomes {
 
     /** One pixel's terrain and climate, filled by the classifier. */
     static final class Px {
-        float xm, zm;          // world position, metres
+        float xm, zm;          // world position, metres, warped (BiomePatches#warp)
         float altM, slope;     // elevation above sea level (m), slope ratio
         float temp;            // mean temperature (°C, with the classifier's noise)
         float tSeason;         // temperature seasonality (std × 100)
@@ -102,6 +102,8 @@ public final class RegionalBiomes {
     static final float PAINTED_SHARE = 0.1f, OASIS_SHARE = 0.06f, BLOOMING_PLATEAU_SHARE = 0.15f;
     static final float BLOOMING_VALLEY_SHARE = 0.12f, LUSH_VALLEY_SHARE = 0.15f;
     private static final float BROAD_M = 12000f, MID_M = 6500f, SMALL_M = 3500f;
+    /** Painted mountains come as whole ranges (Dec 8, with the red desert; it was {@link #MID_M}). */
+    private static final float PAINTED_M = 20000f;
     /** Oases are small: ~1.2 km wavelength after the biome size factor, patches a few hundred metres across. */
     private static final float OASIS_M = 500f;
 
@@ -126,7 +128,7 @@ public final class RegionalBiomes {
                 // Banded terracotta hills in hot desert only (Calvin, Oct 26: with the sea-level temperature and stony
                 // peaks, windswept hills and grove as parents they spread over cold high mountains): desert parents, warm
                 // where they stand, very dry, raised ground.
-                rule(s, PAINTED_MOUNTAINS, MID_M, PAINTED_SHARE, p -> ramp(p.temp, 14f, 18f)
+                rule(s, PAINTED_MOUNTAINS, PAINTED_M, PAINTED_SHARE, p -> ramp(p.temp, 14f, 18f)
                         * ramp(p.altM, 600f, 900f) * (1f - ramp(p.treeMoisture, 0.06f, 0.12f)) * (1f - ramp(p.precip, 200f, 320f)),
                         DESERT),
                 // Small water-and-palm clusters on flat, low desert.

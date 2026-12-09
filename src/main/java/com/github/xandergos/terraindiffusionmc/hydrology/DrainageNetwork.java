@@ -70,6 +70,13 @@ public final class DrainageNetwork {
      */
     public static DrainageNetwork compute(float[] elev, float[] runoff, int height, int width,
                                           float seaLevel, boolean edgesAreOutlets, boolean[] sinks, int i0, int j0) {
+        return compute(elev, runoff, height, width, seaLevel, edgesAreOutlets, sinks, i0, j0, null);
+    }
+
+    /** As above; {@code guide} (or null) is the field gentle slopes' streams are steered down, see {@link #route}. */
+    public static DrainageNetwork compute(float[] elev, float[] runoff, int height, int width,
+                                          float seaLevel, boolean edgesAreOutlets, boolean[] sinks, int i0, int j0,
+                                          float[] guide) {
         final int n = height * width;
         float[] filled = new float[n];
         int[] downstream = new int[n];
@@ -130,7 +137,7 @@ public final class DrainageNetwork {
             }
         }
 
-        if (i0 != Integer.MIN_VALUE) route(filled, dep, downstream, order, popped, height, width, i0, j0);
+        if (i0 != Integer.MIN_VALUE) route(filled, dep, downstream, order, popped, height, width, i0, j0, guide);
 
         // Cells were popped in non-decreasing filled order and every cell is popped after its
         // downstream cell, so walking the pop order backwards visits all upstream cells first.
@@ -160,9 +167,15 @@ public final class DrainageNetwork {
      * world position: on average streams follow the real slope, wandering and meeting as on real hillsides. Only
      * neighbours popped before the cell are taken (so the order stays valid for accumulation and no loops form);
      * flats and filled depressions keep the flood's paths.
+     *
+     * <p>On gentle, even ground nothing in the terrain itself makes streams meet: real plains have shallow swales that
+     * gather the water, far below what the model draws, and without them streams ran side by side all the way to the sea
+     * (Calvin, Dec 8). There the downhill direction is turned toward the hollows of {@code guide}, a smooth noise in world
+     * pixels; the stream still only ever steps to lower ground, so water levels and lakes are unchanged. Fades out
+     * between {@link #STEER_FULL} and {@link #STEER_NONE} of fall per pixel, where the terrain has valleys of its own.
      */
     private static void route(float[] filled, boolean[] dep, int[] downstream, int[] order, int popped, int H, int W,
-                              int i0, int j0) {
+                              int i0, int j0, float[] guide) {
         int n = H * W;
         int[] pos = new int[n];
         java.util.Arrays.fill(pos, Integer.MAX_VALUE);
@@ -189,6 +202,10 @@ public final class DrainageNetwork {
             int h = x * 0x9E3779B1 ^ z * 0x85EBCA6B;
             h ^= h >>> 15; h *= 0x2C1B3C6D; h ^= h >>> 12; h *= 0x297A2D39; h ^= h >>> 15;
             boolean diag = (h & 0xFFFF) / 65536f < angle / (float) (Math.PI / 4);
+            if (guide != null && best < STEER_NONE && r > 0 && c > 0 && r < H - 1 && c < W - 1) {
+                int d = steered(filled, pos, guide, i, W, bestF, angle, best, (h >>> 16) / 65536f);
+                if (d >= 0) { downstream[i] = d; continue; }
+            }
             int[] fc = FACETS[bestF];
             int a1 = (r + fc[0]) * W + c + fc[1], a2 = (r + fc[2]) * W + c + fc[3];
             int pick = diag ? a2 : a1, other = diag ? a1 : a2;
@@ -196,6 +213,31 @@ public final class DrainageNetwork {
             else if (pos[other] < pos[i] && filled[other] < e0) downstream[i] = other;
             // else: keep the flood's parent
         }
+    }
+
+    /** Fall (metres per pixel of 30 m) up to which streams are steered fully, and past which not at all. */
+    private static final float STEER_FULL = 0.8f, STEER_NONE = 3f;
+    /** How hard the guide pulls against the true downhill direction. */
+    private static final float STEER = 2.2f;
+    /** The 8 neighbours by heading: k * 45 degrees from +column toward +row. */
+    private static final int[] HR = {0, 1, 1, 1, 0, -1, -1, -1}, HC = {1, 1, 0, -1, -1, -1, 0, 1};
+
+    /** The neighbour cell i drains to when its downhill direction is turned toward the guide's hollows, or -1. */
+    private static int steered(float[] filled, int[] pos, float[] guide, int i, int W, int facet, float angle, float fall,
+                               float u) {
+        int[] f = FACETS[facet];
+        double ca = Math.cos(angle), sa = Math.sin(angle);
+        // The facet's diagonal is its cardinal plus one step across it.
+        double dr = ca * f[0] + sa * (f[2] - f[0]), dc = ca * f[1] + sa * (f[3] - f[1]);
+        float w = STEER * Math.min(1f, (STEER_NONE - fall) / (STEER_NONE - STEER_FULL));
+        double heading = Math.atan2(dr - w * 0.5f * (guide[i + W] - guide[i - W]), dc - w * 0.5f * (guide[i + 1] - guide[i - 1]));
+        double h8 = heading / (Math.PI / 4);
+        int lo = (int) Math.floor(h8);
+        int pick = u < h8 - lo ? lo + 1 : lo, other = pick == lo ? lo + 1 : lo;
+        int a = i + HR[pick & 7] * W + HC[pick & 7], b = i + HR[other & 7] * W + HC[other & 7];
+        if (pos[a] < pos[i] && filled[a] < filled[i]) return a;
+        if (pos[b] < pos[i] && filled[b] < filled[i]) return b;
+        return -1;
     }
 
     /**
@@ -209,17 +251,33 @@ public final class DrainageNetwork {
         final int n = height * width;
         float[] base = new float[n];
         for (int i = 0; i < n; i++) base[i] = Math.max(0f, runoff[i]);
-        float[] cur = base.clone();
-        float[] next = new float[n];
-        for (int k = 0; k < steps; k++) {
-            System.arraycopy(base, 0, next, 0, n);
-            for (int i = 0; i < n; i++) {
-                int d = downstream[i];
-                if (d >= 0) next[d] += cur[i];
+        // By doubling: sum[i] holds the runoff of the cells less than k steps upstream of i and jump[i] the cell k steps
+        // down, for k = 1, 2, 4 ...; the cells k to 2k - 1 steps up are those less than k up from a cell k steps up.
+        int m = steps + 1;   // cells 0 .. steps steps upstream
+        float[] sum = base, out = null;
+        int[] jump = downstream.clone();
+        while (true) {
+            if ((m & 1) != 0) {
+                if (out == null) out = sum.clone();
+                else {
+                    // Cells less than k up, plus what was gathered so far at the cells k up.
+                    float[] next = sum.clone();
+                    for (int i = 0; i < n; i++) if (jump[i] >= 0) next[jump[i]] += out[i];
+                    out = next;
+                }
             }
-            float[] t = cur; cur = next; next = t;
+            m >>= 1;
+            if (m == 0) return out;
+            float[] twice = sum.clone();
+            int[] far = new int[n];
+            for (int i = 0; i < n; i++) {
+                int d = jump[i];
+                if (d >= 0) twice[d] += sum[i];
+                far[i] = d >= 0 ? jump[d] : -1;
+            }
+            sum = twice;
+            jump = far;
         }
-        return cur;
     }
 
     private static int push(long[] heap, int size, long v) {
