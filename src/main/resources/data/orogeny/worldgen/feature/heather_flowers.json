@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:allium",
+        "weight": 6
+      },
+      {
+        "data": {
+          "id": "minecraft:lilac",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:pink_petals",
+          "properties": {
+            "facing": "north",
+            "flower_amount": "4"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:lilac",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": "minecraft:allium",
+        "weight": 5
+      }
+    ]
+  }
+}

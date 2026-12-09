@@ -45,6 +45,15 @@ public final class RegionalBiomes {
      * both placed only where the terrain already has their shape (AridLandforms.yosemiteBiomes, yellowstoneBiomes).
      */
     public static final short YOSEMITE_LOWLANDS = 96, YELLOWSTONE = 97;
+    /**
+     * Colourful biomes (Dec 9, claude/colorful-biomes-plan.md): forests, flower fields, rainbow mountains, travertine
+     * terraces (set by the tile, {@link Travertine}) and the Scottish family. Orogeny's own designs after real places.
+     * (108 is the classifier's sparse forest.)
+     */
+    public static final short JACARANDA_GROVE = 98, RHODODENDRON_HIGHLAND = 99, MAPLE_FOREST = 100;
+    public static final short LAVENDER_FIELDS = 101, DESERT_SUPERBLOOM = 102, ALPINE_MEADOW = 103, ORCHID_SWAMP = 104;
+    public static final short RAINBOW_MOUNTAINS = 105, TRAVERTINE_TERRACES = 106, SOUTHERN_UPLANDS = 107;
+    public static final short HIGHLANDS = 109, ISLE_OF_SKYE = 110;
 
     /** Id → biome name in the {@code terra} namespace, for the biome source and the explorer. */
     public static final Map<Short, String> NAMES = new LinkedHashMap<>();
@@ -58,6 +67,11 @@ public final class RegionalBiomes {
                 "glacier", "canyon", "badlands_mesa", "alluvial_fan", "karst",
                 "geothermal_basin", "yosemite_cliffs", "mirage_isles", "yosemite_lowlands", "yellowstone"};
         for (int k = 0; k < n.length; k++) NAMES.put((short) (TUNDRA + k), n[k]);
+        String[] c = {"jacaranda_grove", "rhododendron_highland", "maple_forest", "lavender_fields", "desert_superbloom",
+                "alpine_meadow", "orchid_swamp", "rainbow_mountains", "travertine_terraces", "southern_uplands"};
+        for (int k = 0; k < c.length; k++) NAMES.put((short) (JACARANDA_GROVE + k), c[k]);
+        NAMES.put(HIGHLANDS, "highlands");
+        NAMES.put(ISLE_OF_SKYE, "isle_of_skye");
     }
 
     /** One pixel's terrain and climate, filled by the classifier. */
@@ -68,6 +82,13 @@ public final class RegionalBiomes {
         float tSeason;         // temperature seasonality (std × 100)
         float precip, pCV;     // precipitation (mm/yr) and its monthly coefficient of variation (%)
         float treeMoisture, effMoisture, growingSeason;
+        /**
+         * The coarse model's elevation here (m; NaN if not known): small islands and narrow peninsulas, too small for
+         * the 7.7 km coarse map, read as sea or low coast there while the ground itself stands high.
+         */
+        float coarseM = Float.NaN;
+        /** Cold upwelling off this coast (0..1), from the coastal currents. */
+        float upwelling;
     }
 
     private interface Suit {
@@ -102,6 +123,19 @@ public final class RegionalBiomes {
     static final float PAINTED_SHARE = 0.1f, OASIS_SHARE = 0.06f, BLOOMING_PLATEAU_SHARE = 0.15f;
     static final float BLOOMING_VALLEY_SHARE = 0.12f, LUSH_VALLEY_SHARE = 0.15f;
     private static final float BROAD_M = 12000f, MID_M = 6500f, SMALL_M = 3500f;
+    /** Colourful biomes (Dec 9). */
+    static final float JACARANDA_SHARE = 0.2f, RHODODENDRON_SHARE = 0.3f, MAPLE_SHARE = 0.3f, LAVENDER_SHARE = 0.14f;
+    static final float SUPERBLOOM_SHARE = 0.08f, ALPINE_MEADOW_SHARE = 0.4f, ORCHID_SHARE = 0.3f;
+    static final float UPLANDS_SHARE = 0.55f, HIGHLANDS_SHARE = 0.6f, SKYE_SHARE = 0.45f;
+    /**
+     * Rainbow mountains are slightly rarer than the badlands mesas (Calvin, Dec 9): the mesas take ~3.4% of hot, dry
+     * land in a few vast provinces, so the rainbow ranges take ~2.7% of their high, cold, dry ground (about 80% of the
+     * mesas' share), also in few, vast pieces. Check against the mesas on the explorer's Biomes legend.
+     */
+    static final float RAINBOW_SHARE = 0.027f;
+    private static final float RAINBOW_M = 60000f;
+    /** Skye: a few big rugged islands' worth, not every island (Calvin, Dec 9: about as rare as Yosemite). */
+    private static final float SKYE_M = 20000f;
     /** Painted mountains come as whole ranges (Dec 8, with the red desert; it was {@link #MID_M}). */
     private static final float PAINTED_M = 20000f;
     /** Oases are small: ~1.2 km wavelength after the biome size factor, patches a few hundred metres across. */
@@ -115,6 +149,7 @@ public final class RegionalBiomes {
     private static final short SNOWY_TAIGA_SPARSE = BiomeClassifier.SNOWY_TAIGA_SPARSE;
     private static final short SAVANNA = BiomeClassifier.SAVANNA, JUNGLE = BiomeClassifier.JUNGLE;
     private static final short WINDSWEPT_HILLS = BiomeClassifier.WINDSWEPT_HILLS;
+    private static final short STONY_PEAKS = BiomeClassifier.STONY_PEAKS;
 
     private final Rule[] rules;
     private final FastNoiseLite riverJitter;
@@ -134,6 +169,30 @@ public final class RegionalBiomes {
                 // Small water-and-palm clusters on flat, low desert.
                 rule(s, DESERT_OASIS, OASIS_M, OASIS_SHARE, p -> (1f - ramp(p.altM, 600f, 900f))
                         * (1f - ramp(p.slope, 0.05f, 0.1f)), DESERT),
+                // ---- Colourful biomes (Dec 9) ----
+                // Desert superbloom: mild, not hyper-arid, gentle desert, likeliest on fog coasts with upwelling (the
+                // Atacama's desierto florido).
+                rule(s, DESERT_SUPERBLOOM, MID_M, SUPERBLOOM_SHARE, p -> ramp(p.temp, 10f, 13f) * (1f - ramp(p.temp, 24f, 27f))
+                        * ramp(p.precip, 50f, 110f) * (1f - ramp(p.altM, 1000f, 1400f)) * (1f - ramp(p.slope, 0.08f, 0.15f))
+                        * (0.5f + 0.5f * ramp(p.upwelling, 0.1f, 0.4f)), DESERT),
+                // Rainbow mountains: high, cold, dry ranges (Vinicunca, Zhangye), vast when present but rarer than the
+                // badlands mesas (which need hot desert, so the two never meet).
+                rule(s, RAINBOW_MOUNTAINS, RAINBOW_M, RAINBOW_SHARE, p -> ramp(p.altM, 1500f, 2200f)
+                        * ramp(p.temp, -6f, -3f) * (1f - ramp(p.temp, 9f, 13f)) * (1f - ramp(p.treeMoisture, 0.1f, 0.2f))
+                        * (1f - ramp(p.precip, 350f, 550f)), GROVE, WINDSWEPT_HILLS, PLAINS, STONY_PEAKS),
+                // The Scottish family: cool, wet-enough, oceanic climates (small seasonal swing). Skye on islands and
+                // rugged peninsulas (the coarse map sees sea or low coast there), Highlands on rugged high ground, the
+                // Southern Uplands on smooth rolling hills.
+                rule(s, ISLE_OF_SKYE, SKYE_M, SKYE_SHARE, p -> scottish(p)
+                        * (Float.isNaN(p.coarseM) ? 0f : 1f - ramp(p.coarseM, 50f, 300f))
+                        * Math.max(ramp(p.slope, 0.2f, 0.4f), ramp(p.altM, 250f, 500f)),
+                        PLAINS, GROVE, WINDSWEPT_HILLS, STONY_PEAKS, FOREST_SPARSE, TAIGA_SPARSE),
+                rule(s, HIGHLANDS, BROAD_M, HIGHLANDS_SHARE, p -> scottish(p) * ramp(p.altM, 250f, 400f)
+                        * (1f - ramp(p.altM, 1300f, 1700f)) * ramp(p.slope, 0.15f, 0.3f),
+                        PLAINS, GROVE, WINDSWEPT_HILLS, STONY_PEAKS, FOREST_SPARSE, TAIGA_SPARSE, TAIGA, FOREST),
+                rule(s, SOUTHERN_UPLANDS, BROAD_M, UPLANDS_SHARE, p -> scottish(p) * ramp(p.altM, 100f, 200f)
+                        * (1f - ramp(p.altM, 700f, 950f)) * (1f - ramp(p.slope, 0.25f, 0.4f)),
+                        PLAINS, GROVE, WINDSWEPT_HILLS, FOREST_SPARSE),
                 // Flower-heavy gentle ground: high plateaus and low valleys; lush valleys in wet, warm lowland forest.
                 rule(s, BLOOMING_PLATEAU, MID_M, BLOOMING_PLATEAU_SHARE, p -> ramp(p.altM, 900f, 1200f)
                         * (1f - ramp(p.altM, 2000f, 2400f)) * (1f - ramp(p.slope, 0.08f, 0.15f)) * ramp(p.temp, 6f, 9f)
@@ -146,6 +205,11 @@ public final class RegionalBiomes {
                         * (1f - ramp(p.altM, 900f, 1300f)) * (1f - ramp(p.slope, 0.1f, 0.18f))
                         * ramp(p.effMoisture, 0.8f, 1f) * ramp(p.temp, 10f, 13f) * (1f - ramp(p.temp, 22f, 25f)),
                         FOREST, FOREST_SPARSE, JUNGLE),
+                // Alpine wildflower meadows just above the trees: a short but real growing season, not dry, gentle.
+                rule(s, ALPINE_MEADOW, MID_M, ALPINE_MEADOW_SHARE, p -> ramp(p.altM, 1300f, 1700f)
+                        * ramp(p.growingSeason, 50f, 70f) * (1f - ramp(p.growingSeason, 130f, 170f))
+                        * ramp(p.treeMoisture, 0.12f, 0.2f) * (1f - ramp(p.slope, 0.3f, 0.45f)),
+                        PLAINS, GROVE, WINDSWEPT_HILLS),
                 // The coldest, driest land: gravel and stone.
                 rule(s, POLAR_DESERT, BROAD_M, POLAR_DESERT_SHARE, p -> (1f - ramp(p.temp, -10f, -6f))
                         * (1f - ramp(p.precip, 200f, 350f)), SNOWY_PLAINS, PLAINS, GROVE, WINDSWEPT_HILLS),
@@ -161,6 +225,8 @@ public final class RegionalBiomes {
                 rule(s, BOG, SMALL_M, BOG_SHARE, p -> (1f - ramp(p.altM, 250f, 450f)) * (1f - ramp(p.slope, 0.03f, 0.07f))
                         * ramp(p.treeMoisture, 0.8f, 1.1f) * ramp(p.temp, -5f, -3f) * (1f - ramp(p.temp, 7f, 10f)),
                         TAIGA, TAIGA_SPARSE, PLAINS, SWAMP, FOREST, FOREST_SPARSE),
+                // Warm swamps of blue orchids and lily pads.
+                rule(s, ORCHID_SWAMP, SMALL_M, ORCHID_SHARE, p -> ramp(p.temp, 17f, 20f), SWAMP),
                 // Temperate, wet, flat lowland without trees.
                 rule(s, MARSH, SMALL_M, MARSH_SHARE, p -> (1f - ramp(p.altM, 40f, 120f)) * (1f - ramp(p.slope, 0.02f, 0.05f))
                         * ramp(p.treeMoisture, 0.6f, 0.9f) * ramp(p.temp, 4f, 7f) * (1f - ramp(p.temp, 22f, 25f)),
@@ -170,6 +236,10 @@ public final class RegionalBiomes {
                 rule(s, CLOUD_FOREST, MID_M, CLOUD_FOREST_SHARE, p -> (1f - ramp(p.tSeason, 300f, 450f))
                         * ramp(p.altM, 900f, 1300f) * ramp(p.temp, 9f, 12f) * (1f - ramp(p.temp, 22f, 25f))
                         * ramp(p.treeMoisture, 0.8f, 1.1f), JUNGLE, FOREST, FOREST_SPARSE, TAIGA, TAIGA_SPARSE),
+                // Tree rhododendron forest on wet, cool-to-mild mountainsides (the Himalaya's).
+                rule(s, RHODODENDRON_HIGHLAND, MID_M, RHODODENDRON_SHARE, p -> ramp(p.altM, 1000f, 1400f)
+                        * (1f - ramp(p.altM, 2800f, 3300f)) * ramp(p.temp, 4f, 7f) * (1f - ramp(p.temp, 14f, 17f))
+                        * ramp(p.effMoisture, 0.8f, 1f), FOREST, FOREST_SPARSE, TAIGA, TAIGA_SPARSE, JUNGLE),
                 // Taiga on mountain slopes.
                 rule(s, TAIGA_MOUNTAIN, MID_M, TAIGA_MOUNTAIN_SHARE, p -> ramp(p.altM, 1300f, 1700f)
                         * ramp(p.slope, 0.25f, 0.4f), TAIGA, TAIGA_SPARSE),
@@ -187,6 +257,10 @@ public final class RegionalBiomes {
                         * ramp(p.treeMoisture, 0.12f, 0.2f) * (1f - ramp(p.slope, 0.35f, 0.5f)), PLAINS, GROVE, FOREST_SPARSE),
                 // Grassy gaps anywhere in taiga.
                 rule(s, TAIGA_CLEARING, SMALL_M, TAIGA_CLEARING_SHARE, p -> 1f - ramp(p.slope, 0.25f, 0.4f), TAIGA),
+                // Red maple forest in fall: cool, moist, continental hardwood country (New England).
+                rule(s, MAPLE_FOREST, MID_M, MAPLE_SHARE, p -> ramp(p.temp, 3f, 6f) * (1f - ramp(p.temp, 11f, 14f))
+                        * ramp(p.tSeason, 900f, 1200f) * ramp(p.treeMoisture, 0.55f, 0.75f) * (1f - ramp(p.altM, 1200f, 1600f)),
+                        FOREST, FOREST_SPARSE),
                 // The cold forest family: boreal where the climate is maritime, Siberian where continental.
                 rule(s, BOREAL_FOREST, BROAD_M, BOREAL_SHARE, p -> (1f - ramp(p.temp, 3f, 6f))
                         * (1f - ramp(p.tSeason, 1100f, 1400f)), TAIGA),
@@ -219,10 +293,15 @@ public final class RegionalBiomes {
                 rule(s, TALLGRASS_PRAIRIE, BROAD_M, PRAIRIE_SHARE, p -> (1f - ramp(p.altM, 600f, 1000f))
                         * ramp(p.temp, 5f, 8f) * (1f - ramp(p.temp, 20f, 24f)) * ramp(p.treeMoisture, 0.12f, 0.16f),
                         GROVE, PLAINS),
+                // Lavender fields on gentle ground of the Mediterranean climate (Provence).
+                rule(s, LAVENDER_FIELDS, SMALL_M, LAVENDER_SHARE, p -> mediterranean(p) * (1f - ramp(p.slope, 0.06f, 0.12f)),
+                        FOREST_SPARSE, SAVANNA, GROVE, PLAINS),
+                // Jacaranda: warm subtropical uplands with a dry season (Pretoria, the Andes' foothills).
+                rule(s, JACARANDA_GROVE, MID_M, JACARANDA_SHARE, p -> ramp(p.temp, 16f, 18f) * (1f - ramp(p.temp, 24f, 26f))
+                        * ramp(p.treeMoisture, 0.3f, 0.4f) * (1f - ramp(p.treeMoisture, 0.9f, 1.1f)) * ramp(p.pCV, 35f, 55f)
+                        * ramp(p.altM, 200f, 500f) * (1f - ramp(p.altM, 2000f, 2400f)), SAVANNA, FOREST_SPARSE, FOREST, JUNGLE),
                 // Warm with dry summers (rain concentrated in a few months).
-                rule(s, MEDITERRANEAN_SCRUB, BROAD_M, MEDITERRANEAN_SHARE, p -> ramp(p.temp, 11f, 14f)
-                        * (1f - ramp(p.temp, 21f, 24f)) * ramp(p.pCV, 50f, 70f) * ramp(p.treeMoisture, 0.08f, 0.14f)
-                        * (1f - ramp(p.treeMoisture, 0.7f, 0.9f)) * (1f - ramp(p.altM, 1500f, 2000f)),
+                rule(s, MEDITERRANEAN_SCRUB, BROAD_M, MEDITERRANEAN_SHARE, RegionalBiomes::mediterranean,
                         FOREST_SPARSE, SAVANNA, GROVE, PLAINS),
                 // Hot with a long dry season: more open than jungle, more trees than savanna.
                 rule(s, TROPICAL_DRY_FOREST, BROAD_M, TROPICAL_DRY_SHARE, p -> ramp(p.temp, 20f, 22f)
@@ -233,6 +312,18 @@ public final class RegionalBiomes {
                         0.7f * ramp(p.altM, 500f, 900f)), DESERT),
         };
         riverJitter = BiomePatches.fbm(s + 99, 1f / 900f, 2);
+    }
+
+    /** Warm with dry summers (rain concentrated in a few months): Mediterranean scrub, and lavender inside it. */
+    private static float mediterranean(Px p) {
+        return ramp(p.temp, 11f, 14f) * (1f - ramp(p.temp, 21f, 24f)) * ramp(p.pCV, 50f, 70f)
+                * ramp(p.treeMoisture, 0.08f, 0.14f) * (1f - ramp(p.treeMoisture, 0.7f, 0.9f)) * (1f - ramp(p.altM, 1500f, 2000f));
+    }
+
+    /** Scotland's climate: cool, oceanic (small seasonal swing), not dry. */
+    private static float scottish(Px p) {
+        return ramp(p.temp, 2f, 4f) * (1f - ramp(p.temp, 11f, 14f)) * (1f - ramp(p.tSeason, 700f, 1000f))
+                * ramp(p.treeMoisture, 0.12f, 0.2f);
     }
 
     private static Rule rule(int s, short id, float sizeM, float share, Suit suit, short... parents) {

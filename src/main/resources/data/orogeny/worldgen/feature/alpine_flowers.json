@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:cornflower",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:azure_bluet",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:oxeye_daisy",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:allium",
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:pink_petals",
+          "properties": {
+            "facing": "north",
+            "flower_amount": "4"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": "minecraft:dandelion",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:poppy",
+        "weight": 1
+      }
+    ]
+  }
+}

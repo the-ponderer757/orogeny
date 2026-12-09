@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:oak_checked",
+  "features": [
+    {
+      "chance": 0.25,
+      "feature": "minecraft:fancy_oak_checked"
+    },
+    {
+      "chance": 0.26667,
+      "feature": "minecraft:orange_poplar"
+    },
+    {
+      "chance": 0.27273,
+      "feature": "orogeny:aspen_yellow_checked"
+    },
+    {
+      "chance": 0.25,
+      "feature": "minecraft:red_poplar"
+    },
+    {
+      "chance": 0.16667,
+      "feature": "minecraft:birch_checked"
+    },
+    {
+      "chance": 0.08,
+      "feature": "minecraft:fallen_oak_tree"
+    }
+  ]
+}

@@ -2,7 +2,10 @@
   "replace": false,
   "values": [
     "orogeny:floodplain_forest",
+    "orogeny:jacaranda_grove",
     "orogeny:lush_valley",
+    "orogeny:maple_forest",
+    "orogeny:rhododendron_highland",
     "orogeny:riverside_forest"
   ]
 }

@@ -1,8 +1,11 @@
 {
   "replace": false,
   "values": [
+    "orogeny:highlands",
+    "orogeny:isle_of_skye",
     "orogeny:lava_fields",
     "orogeny:moorland",
+    "orogeny:rainbow_mountains",
     "orogeny:volcano"
   ]
 }

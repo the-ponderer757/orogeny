@@ -432,10 +432,12 @@ def biome(name, **kw):
 
 COLD_WATER = "#3d57d6"
 
+# Colour pass (Dec 9, colourful biomes plan section 1): grass tints stay natural (greens, olives, golds, browns);
+# strong colours come from flowers, leaves, rock and water. Tundra: autumn tundra, rusty olive grass, red shrubs.
 biome("tundra", id=50, base="snowy_plains", temp=0.3, downfall=0.5,
-      colors={"grass_color": "#93a35e", "foliage_color": "#7f9a50", "dry_foliage_color": "#8a6b45"},
+      colors={"grass_color": "#a08c4e", "foliage_color": "#b0603a", "dry_foliage_color": "#9a5a36"},
       veg=["orogeny:trees_tundra", "orogeny:patch_tundra", "orogeny:patch_moss_carpet", "minecraft:patch_berry_rare",
-           "minecraft:flower_default", "orogeny:forest_rock_sparse"],
+           "minecraft:flower_default", "orogeny:forest_rock_sparse", "minecraft:patch_red_shrub"],
       top=rule((noise("surface", 0.42), "minecraft:snow_block"), (noise("surface", 0.18), "minecraft:moss_block"),
                (noise("surface_secondary", 0.35), "minecraft:podzol"), (noise("surface", -1e9, -0.3), "minecraft:coarse_dirt")),
       tags=["has_structure/village_snowy", "has_structure/igloo"])
@@ -445,8 +447,10 @@ biome("polar_desert", id=51, base="snowy_plains", temp=-0.7, downfall=0.0, preci
       top=rule((noise("surface_secondary", 0.55), "minecraft:snow_block"), (noise("surface", 0.25), "minecraft:stone"),
                (noise("surface", -0.35), GRAVEL), (None, "minecraft:coarse_dirt")),
       under=rule((noise("surface", 0.25), "minecraft:stone"), (None, GRAVEL)), top_wet=True)
+# Treeline (and glacier) lakes: milky turquoise glacial-flour water.
+GLACIAL_WATER = "#5fc4cf"
 biome("treeline", id=52, base="grove", temp=0.2, downfall=0.6,
-      colors={"grass_color": "#80a462", "foliage_color": "#5f8a4c"},
+      colors={"grass_color": "#80a462", "foliage_color": "#5f8a4c", "water_color": GLACIAL_WATER},
       veg=["orogeny:trees_treeline", "minecraft:patch_grass_meadow", "minecraft:flower_meadow", "orogeny:patch_heath",
            "orogeny:forest_rock_sparse", "minecraft:patch_berry_rare"],
       top=rule((noise("surface", 0.3), "minecraft:stone"), (noise("surface", 0.05), "minecraft:coarse_dirt")),
@@ -482,18 +486,21 @@ biome("taiga_clearing", id=57, base="taiga", temp=0.3, downfall=0.8,
            "minecraft:flower_meadow", "minecraft:patch_large_fern", "minecraft:patch_berry_common",
            "minecraft:fallen_spruce_tree", "minecraft:patch_firefly_bush_near_water"],
       top=None)
+# Bog: orange-brown sphagnum ground, brown peat (tea-coloured) water.
 biome("bog", id=58, base="swamp", temp=0.25, downfall=0.9,
-      colors={"grass_color": "#7f8f4d", "foliage_color": "#5f7a3c", "water_color": "#4a5640"},
+      colors={"grass_color": "#9a7f42", "foliage_color": "#6f7a3c", "water_color": "#5a4630"},
       lakes=["orogeny:wetland_pool"],
       veg=["orogeny:trees_bog", "orogeny:patch_bog", "minecraft:patch_waterlily", "minecraft:brown_mushroom_swamp",
            "minecraft:patch_berry_rare", "minecraft:patch_firefly_bush_swamp"],
       top=rule((noise("surface", 0.15), "minecraft:moss_block"), (noise("surface", -0.25), "minecraft:podzol"),
                (None, "minecraft:mud")),
       tags=[])
+# Moorland: muted olive-brown late-season moor; the heather's purple comes from clumps of flowers (heather_clumps),
+# not from the grass tint (purple grass reads as fantasy, Calvin, Dec 9).
 biome("moorland", id=59, base="windswept_hills", temp=0.3, downfall=0.8,
-      colors={"grass_color": "#8f9a55", "foliage_color": "#6f7f45", "dry_foliage_color": "#8b5a3a"},
-      veg=["orogeny:trees_moorland", "orogeny:patch_heath", "minecraft:patch_red_shrub", "minecraft:patch_grass_plain",
-           "orogeny:forest_rock_sparse"],
+      colors={"grass_color": "#8a7f4a", "foliage_color": "#6f7f45", "dry_foliage_color": "#8b5a3a"},
+      veg=["orogeny:trees_moorland", "orogeny:patch_heath", "orogeny:heather_clumps", "minecraft:patch_red_shrub",
+           "minecraft:patch_grass_plain", "orogeny:forest_rock_sparse"],
       top=rule((noise("surface", 0.3), "minecraft:coarse_dirt"), (noise("surface_secondary", 0.25), "minecraft:podzol")),
       tags=["has_structure/village_plains"])
 biome("temperate_rainforest", id=60, base="old_growth_spruce_taiga", temp=0.4, downfall=1.0,
@@ -515,13 +522,13 @@ biome("aspen_grove", id=74, base="birch_forest", temp=0.4, downfall=0.7,
            "minecraft:patch_berry_rare"],
       top=None)
 biome("tallgrass_prairie", id=62, base="plains", temp=0.8, downfall=0.6,
-      colors={"grass_color": "#a2bb52", "foliage_color": "#86a53e"},
+      colors={"grass_color": "#b4b55a", "foliage_color": "#86a53e"},
       veg=["minecraft:patch_tall_grass", "minecraft:patch_tall_grass_2", "orogeny:trees_prairie",
            "minecraft:flower_plains", "minecraft:wildflowers_meadow", "minecraft:patch_grass_plain",
            "minecraft:patch_sunflower", "minecraft:patch_firefly_bush_near_water"],
       top=None)
 biome("steppe", id=63, base="plains", temp=0.7, downfall=0.15,
-      colors={"grass_color": "#b5b067", "foliage_color": "#9c9a58", "dry_foliage_color": "#a78a52"},
+      colors={"grass_color": "#c4ad68", "foliage_color": "#9c9a58", "dry_foliage_color": "#a78a52"},
       veg=["minecraft:patch_dry_grass_desert", "minecraft:patch_grass_badlands", "minecraft:patch_bush",
            "minecraft:patch_dead_bush"],
       top=rule((noise("surface", 0.2), "minecraft:coarse_dirt")))
@@ -549,7 +556,7 @@ biome("redwoods", id=67, base="old_growth_spruce_taiga", temp=0.5, downfall=0.9,
            "orogeny:patch_moss_carpet", "minecraft:brown_mushroom_old_growth", "minecraft:patch_berry_common"],
       top=rule((noise("surface", 0.45), "minecraft:coarse_dirt"), (noise("surface", -0.4), "minecraft:podzol")))
 biome("mediterranean_scrub", id=68, base="plains", temp=1.2, downfall=0.25,
-      colors={"grass_color": "#a6a85a", "foliage_color": "#6e8a3e", "dry_foliage_color": "#9a7b4a"},
+      colors={"grass_color": "#a6a85a", "foliage_color": "#8a9a6a", "dry_foliage_color": "#9a7b4a"},
       veg=["orogeny:trees_mediterranean", "orogeny:patch_scrub", "minecraft:flower_warm", "minecraft:patch_dry_grass_desert"],
       top=rule((noise("surface", 0.05), "minecraft:coarse_dirt"), (noise("surface_secondary", 0.55), "minecraft:gravel")))
 biome("forested_highland", id=69, base="taiga", temp=0.4, downfall=0.7,
@@ -631,8 +638,9 @@ biome("lush_valley", id=83, base="forest", temp=0.8, downfall=0.9,
            "minecraft:flower_forest_flowers", "orogeny:patch_moss_carpet", "minecraft:patch_berry_common",
            "minecraft:patch_leaf_litter", "minecraft:patch_firefly_bush_near_water"],
       top=rule((noise("surface", 0.45), "minecraft:moss_block")))
+# Salt flats: any brine left standing is pink (halophile algae, as at Lake Hillier and Laguna Colorada).
 biome("salt_flats", id=84, base="desert", temp=2.0, downfall=0.0, precip=False,
-      colors={}, veg=[],
+      colors={"water_color": "#e08aa8"}, veg=[],
       top=rule((noise("surface", 0.3), "minecraft:calcite"), (None, "minecraft:white_terracotta")),
       under=rule((None, "minecraft:white_terracotta")), top_wet=True)
 
@@ -672,7 +680,7 @@ biome("lava_fields", id=87, base="windswept_gravelly_hills", temp=1.0, downfall=
 # ---- v1.4 round B: land glaciers (set by the tile where GlacierShaper lays ice; world/Glaciers places the ice) ----
 # The ground under and between the ice: scoured rock and gravel; snow and polar bears from frozen peaks, no trees.
 biome("glacier", id=88, base="frozen_peaks", temp=-0.7, downfall=0.6,
-      colors={"grass_color": "#b8ccc4", "foliage_color": "#9cb4ac", "water_color": "#3d57d6"},
+      colors={"grass_color": "#b8ccc4", "foliage_color": "#9cb4ac", "water_color": GLACIAL_WATER},
       veg=[],
       top=rule((noise("surface", 0.25), GRAVEL), (None, "minecraft:stone")),
       under=rule((None, "minecraft:stone")), top_wet=True,
@@ -923,6 +931,215 @@ biome("mirage_isles", id=95, base="sparse_jungle", temp=0.9, downfall=0.8,
       veg=["orogeny:trees_mirage", "minecraft:patch_grass_jungle", "minecraft:flower_warm", "minecraft:vines"],
       top=None, deep=(60, MIRAGE_STRATA, "after"), spawns_from="mushroom_fields",
       no_tags=["has_structure/jungle_temple"])
+
+
+# ---- Colourful biomes (Dec 9, claude/colorful-biomes-plan.md). Orogeny's own designs after real places; where another
+# mod is credited it gave only the idea. Placed by RegionalBiomes (rules), AridLandforms (none here) and the tile
+# (travertine terraces); rainbow bands painted by world/ColorfulSurfaces. ----
+def weighted_block(*pairs):
+    return {"type": "minecraft:simple_block", "to_place": {"type": "minecraft:weighted", "entries": [
+        {"data": b, "weight": w} for b, w in pairs]}}
+
+
+LOWER = lambda b: {"id": b, "properties": {"half": "lower"}}   # a tall flower's lower half (simple_block adds the top)
+PETALS = {"id": "minecraft:pink_petals", "properties": {"facing": "north", "flower_amount": "4"}}
+
+
+def clumps(feature, above, below=0, count=28, spread=5):
+    """Flowers in clumps: vanilla's biome-info noise (~200-block blobs) decides how many clump centres a chunk gets,
+    then each centre scatters `count` tries within `spread` blocks."""
+    return {"feature": feature, "placement": [
+        {"type": "minecraft:noise_threshold_count", "above_noise": above, "below_noise": below, "noise_level": 0.0},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+        {"type": "minecraft:biome"}, {"type": "minecraft:count", "count": count},
+        {"type": "minecraft:offset", "x": tri(spread), "y": tri(2), "z": tri(spread)}, AIR_FILTER]}
+
+
+def rhododendron(base, radius, flowering_weight):
+    """Rhododendron trees (Himalayan tree rhododendron): a short twisting trunk under a dense rounded crown of flowering
+    azalea leaves (pink blossom) with some plain azalea leaves."""
+    with open(f"{VANILLA}/worldgen/feature/azalea_tree.json") as f:
+        t = json.load(f)
+    t["below_trunk_provider"] = "minecraft:soil_beneath_tree"
+    t["trunk_provider"] = log("minecraft:dark_oak_log")
+    t["trunk_placer"]["base_height"] = base
+    t["foliage_placer"]["radius"] = radius
+    t["foliage_placer"]["foliage_height"] = 3
+    t["foliage_placer"]["leaf_placement_attempts"] = 70
+    t["foliage_provider"] = {"type": "minecraft:weighted", "entries": [
+        {"data": "minecraft:flowering_azalea_leaves", "weight": flowering_weight},
+        {"data": "minecraft:azalea_leaves", "weight": 1}]}
+    return t
+
+
+FEATURES.update({
+    # Heather: allium and lilac with pink petals, in clumps (moorland, Highlands).
+    "heather_flowers": weighted_block(("minecraft:allium", 6), (LOWER("minecraft:lilac"), 2), (PETALS, 3)),
+    # Lavender: dense lilac and allium.
+    "lavender_flowers": weighted_block((LOWER("minecraft:lilac"), 5), ("minecraft:allium", 5)),
+    # Desert superbloom: orange, red and yellow, a little pink and purple.
+    "superbloom_flowers": weighted_block(("minecraft:orange_tulip", 5), ("minecraft:poppy", 4), ("minecraft:dandelion", 4),
+                                         ("minecraft:red_tulip", 2), ("minecraft:pink_tulip", 1), ("minecraft:allium", 1)),
+    # Alpine wildflowers: blues, whites and pinks.
+    "alpine_flowers": weighted_block(("minecraft:cornflower", 4), ("minecraft:azure_bluet", 4), ("minecraft:oxeye_daisy", 3),
+                                     ("minecraft:allium", 2), (PETALS, 2), ("minecraft:dandelion", 1), ("minecraft:poppy", 1)),
+    # Orchid swamp: blue orchids with pink petals and a few alliums.
+    "orchid_flowers": weighted_block(("minecraft:blue_orchid", 8), (PETALS, 2), ("minecraft:allium", 1)),
+    # Rhododendron understorey: azalea bushes, mostly in flower.
+    "azalea_bushes": weighted_block(("minecraft:flowering_azalea", 3), ("minecraft:azalea", 1)),
+    "rhododendron": rhododendron(4, 3, 3),
+    "rhododendron_large": rhododendron(6, 4, 4),
+})
+SELECTORS.update({
+    # Jacaranda: spreading oaks whose leaves take the biome's violet foliage colour, a few pink cherries.
+    "trees_jacaranda": mix("minecraft:fancy_oak_checked", [("minecraft:oak_checked", 0.25), ("minecraft:cherry_checked", 0.12),
+                                                          ("minecraft:fallen_oak_tree", 0.01)]),
+    "trees_rhododendron": mix("orogeny:rhododendron_checked", [("orogeny:rhododendron_large_checked", 0.3),
+                                                               ("minecraft:spruce_checked", 0.15), ("minecraft:birch_checked", 0.05)]),
+    # Maple: oaks with the biome's deep red foliage, orange and red poplars, yellow aspens, a few green birches.
+    "trees_maple": mix("minecraft:oak_checked", [("minecraft:fancy_oak_checked", 0.25), ("minecraft:orange_poplar", 0.2),
+                                                ("orogeny:aspen_yellow_checked", 0.15), ("minecraft:red_poplar", 0.1),
+                                                ("minecraft:birch_checked", 0.05), ("minecraft:fallen_oak_tree", 0.02)]),
+    # Highlands: Scots pine and birch stands (the old Caledonian forest).
+    "trees_scots_pine": mix("minecraft:pine_checked", [("minecraft:birch_checked", 0.25), ("minecraft:spruce_checked", 0.1)]),
+    # Southern Uplands: shelterbelt copses of conifers and broadleaves.
+    "trees_copse": mix("minecraft:spruce_checked", [("minecraft:oak_checked", 0.4), ("minecraft:birch_checked", 0.1)]),
+})
+PLACED.update({
+    "rhododendron_checked": tree_checked("orogeny:rhododendron", "minecraft:oak_sapling"),
+    "rhododendron_large_checked": tree_checked("orogeny:rhododendron_large", "minecraft:oak_sapling"),
+    "trees_jacaranda": trees("orogeny:trees_jacaranda", [(3, 3), (4, 2), (2, 1)]),
+    "trees_rhododendron": trees("orogeny:trees_rhododendron", [(8, 9), (10, 1)]),
+    "trees_maple": trees("orogeny:trees_maple", [(10, 9), (12, 1)]),
+    "trees_scots_pine": grove_trees("orogeny:trees_scots_pine", above=5, below=0),
+    "trees_copse": trees("orogeny:trees_copse", [(0, 14), (5, 1)]),
+    "trees_skye": trees("minecraft:birch", [(0, 9), (1, 1)], sapling="minecraft:birch_sapling"),
+    "heather_clumps": clumps("orogeny:heather_flowers", above=3, below=0, count=30, spread=5),
+    "lavender_fields": clumps("orogeny:lavender_flowers", above=8, below=4, count=40, spread=6),
+    "superbloom_fields": clumps("orogeny:superbloom_flowers", above=8, below=2, count=40, spread=7),
+    "alpine_flowers": clumps("orogeny:alpine_flowers", above=6, below=2, count=36, spread=6),
+    "orchid_flowers": clumps("orogeny:orchid_flowers", above=4, below=1, count=28, spread=5),
+    "azalea_bushes": patch("orogeny:azalea_bushes", 12),
+})
+
+NOT_STEEP = {"type": "minecraft:not", "invert": STEEP}
+
+
+def when(conds, then):
+    """Nested conditions (all must hold) around a result (material conditions have no all_of)."""
+    r = then
+    for c in reversed(conds):
+        r = cond(c, r)
+    return r
+
+
+BELOW_Y = lambda y: {"type": "minecraft:not", "invert": {"type": "minecraft:y_above", "anchor": {"absolute": y},
+                                                        "surface_depth_multiplier": 0, "add_stone_depth": False}}
+
+# Jacaranda grove: violet canopies over green grass (the tint is on the leaves, never the grass).
+biome("jacaranda_grove", id=98, base="forest", temp=0.9, downfall=0.5,
+      colors={"grass_color": "#8fb456", "foliage_color": "#8a66d6", "dry_foliage_color": "#9a7ac8"},
+      veg=["orogeny:trees_jacaranda", "minecraft:flower_cherry", "orogeny:heather_clumps", "minecraft:patch_grass_forest",
+           "minecraft:flower_warm", "minecraft:patch_leaf_litter"],
+      top=None)
+# Rhododendron highland: misty mountainsides of pink-flowering tree rhododendrons over moss, ferns and azalea bushes.
+biome("rhododendron_highland", id=99, base="forest", temp=0.5, downfall=0.95,
+      colors={"grass_color": "#5f9a4a", "foliage_color": "#4f8a3a"},
+      veg=["orogeny:trees_rhododendron", "orogeny:azalea_bushes", "minecraft:flower_cherry", "minecraft:patch_large_fern",
+           "orogeny:patch_moss_carpet", "minecraft:patch_grass_taiga", "orogeny:forest_rock_sparse"],
+      top=rule((STEEP, "minecraft:stone"), (noise("surface", 0.2), "minecraft:moss_block")),
+      under=rule((STEEP, "minecraft:stone")), tags=["is_forest"])
+# Maple forest: dense red hardwood forest in fall, leaf litter on the floor.
+biome("maple_forest", id=100, base="forest", temp=0.6, downfall=0.8,
+      colors={"grass_color": "#7a9a48", "foliage_color": "#c42a1a", "dry_foliage_color": "#b03a1e"},
+      veg=["orogeny:trees_maple", "minecraft:patch_leaf_litter", "minecraft:patch_grass_forest", "minecraft:patch_large_fern",
+           "minecraft:brown_mushroom_normal", "minecraft:patch_berry_rare", "minecraft:patch_firefly_bush_near_water"],
+      top=None, tags=["is_forest"])
+# Lavender fields: green grass under dense lilac and allium; olive-tinted oaks here and there.
+biome("lavender_fields", id=101, base="plains", temp=1.1, downfall=0.3,
+      colors={"grass_color": "#9aac5a", "foliage_color": "#8a9a6a"},
+      veg=["orogeny:lavender_fields", "orogeny:trees_mediterranean", "minecraft:patch_grass_plain"],
+      top=rule((noise("surface", 0.4), "minecraft:coarse_dirt")))
+# Desert superbloom: a desert in rare bloom, orange, red and yellow flowers over coarse dirt between the dunes.
+biome("desert_superbloom", id=102, base="desert", temp=1.6, downfall=0.1,
+      colors={"grass_color": "#a8b856", "foliage_color": "#8aa04a"},
+      veg=["orogeny:superbloom_fields", "minecraft:patch_cactus_decorated", "minecraft:patch_grass_savanna",
+           "minecraft:patch_dry_grass_desert"],
+      top=rule((noise("surface", 0.35), "minecraft:sand"), (None, "minecraft:coarse_dirt")),
+      under=rule((None, "minecraft:sandstone")), top_wet=True)
+# Alpine wildflower meadow: dense mixed flowers on short grass above the trees.
+biome("alpine_meadow", id=103, base="meadow", temp=0.4, downfall=0.7,
+      colors={"grass_color": "#7cba5a", "foliage_color": "#62994c"},
+      veg=["orogeny:alpine_flowers", "minecraft:wildflowers_meadow", "minecraft:flower_meadow",
+           "minecraft:patch_grass_meadow", "orogeny:forest_rock_sparse"],
+      top=rule((STEEP, "minecraft:stone"), (noise("surface", 0.45), "minecraft:stone")),
+      under=rule((STEEP, "minecraft:stone")))
+# Orchid swamp: warm swamp of blue orchids, lily pads and shallow green pools.
+biome("orchid_swamp", id=104, base="swamp", temp=0.9, downfall=0.95,
+      colors={"grass_color": "#5fa04a", "foliage_color": "#4f9a3a", "water_color": "#3f8a7a"},
+      lakes=["orogeny:wetland_pool"],
+      veg=["orogeny:trees_marsh", "orogeny:orchid_flowers", "minecraft:patch_waterlily", "minecraft:patch_grass_normal",
+           "minecraft:patch_sugar_cane_swamp", "minecraft:patch_firefly_bush_swamp", "minecraft:seagrass_swamp"],
+      top=rule((noise("surface_swamp", 0.25), "minecraft:mud")))
+# Rainbow mountains (Vinicunca, Zhangye Danxia): high, cold, dry ridges whose rock is plain terracotta here, banded in
+# pink, lime, green, cyan, yellow, white, red and brown by world/ColorfulSurfaces; dry grass on the gentle tops.
+RAINBOW_DEEP = {"type": "minecraft:sequence", "sequence": [
+    when([NOT_STEEP, TOP_BLOCK, noise("surface", 0.15)], block("minecraft:grass_block")),
+    block("minecraft:terracotta")]}
+biome("rainbow_mountains", id=105, base="windswept_gravelly_hills", temp=0.3, downfall=0.1,
+      colors={"grass_color": "#b0a066", "foliage_color": "#9a9058"},
+      veg=["minecraft:patch_dry_grass_badlands", "minecraft:patch_grass_badlands", "minecraft:patch_dead_bush_badlands"],
+      top=None, deep=(50, RAINBOW_DEEP, "before"),
+      no_tags=["has_structure/village_plains", "has_structure/pillager_outpost"])
+# Travertine terraces (Pamukkale): white calcite steps holding shallow cyan pools (world/ColorfulSurfaces fills them).
+biome("travertine_terraces", id=106, base="plains", temp=0.8, downfall=0.4,
+      colors={"grass_color": "#9ab06a", "foliage_color": "#7a9a5a", "water_color": "#56d8e4"},
+      veg=[],
+      top=rule((None, "minecraft:calcite")),
+      under=rule((noise("surface", 0.3), "minecraft:white_terracotta"), (None, "minecraft:calcite")), top_wet=True,
+      no_tags=["has_structure/village_plains", "has_structure/pillager_outpost"])
+# Southern Uplands: smooth rounded hills of bright green sheep pasture, a few shelterbelt copses, grey stone only on the
+# odd steep bank.
+SHEEP = [{"type": "minecraft:sheep", "count": {"type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 8}, "weight": 30}]
+biome("southern_uplands", id=107, base="plains", temp=0.5, downfall=0.8,
+      colors={"grass_color": "#72b448", "foliage_color": "#5c9a3a"},
+      veg=["orogeny:trees_copse", "minecraft:patch_grass_plain", "minecraft:flower_default"],
+      top={"type": "minecraft:sequence", "sequence": [when([STEEP, noise("surface", 0.3)], block("minecraft:stone"))]},
+      add_spawns={"creature": SHEEP})
+# Highlands: bens and glens. Olive-brown heather moor with clumps of purple flowers, grass high up the steep slopes
+# (Glencoe), bare grey rock only on crags and ridge spurs, gravel scree, Scots pine and birch stands, dark peaty lochs.
+HIGHLAND_TOP = {"type": "minecraft:sequence", "sequence": [
+    when([STEEP, noise("surface", -1e9, -0.5)], block("minecraft:gravel")),
+    when([STEEP, noise("surface", 0.05)], block("minecraft:stone")),
+    cond(noise("surface", 0.5), block("minecraft:coarse_dirt")),
+    cond(noise("surface_secondary", 0.4), block("minecraft:podzol"))]}
+GOATS = [{"type": "minecraft:goat", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "weight": 5},
+         {"type": "minecraft:rabbit", "count": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3}, "weight": 4},
+         {"type": "minecraft:fox", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2}, "weight": 3}]
+biome("highlands", id=109, base="windswept_hills", temp=0.3, downfall=0.9,
+      colors={"grass_color": "#8a8050", "foliage_color": "#6a8a4a", "dry_foliage_color": "#8b5a3a", "water_color": "#3d4f5c"},
+      veg=["orogeny:trees_scots_pine", "orogeny:heather_clumps", "orogeny:patch_heath", "minecraft:patch_grass_taiga_2",
+           "minecraft:patch_large_fern", "orogeny:forest_rock_sparse"],
+      top=HIGHLAND_TOP, under={"type": "minecraft:sequence", "sequence": [
+          when([STEEP, noise("surface", 0.05)], block("minecraft:stone"))]},
+      add_spawns={"creature": GOATS + SHEEP[:1]})
+# Isle of Skye: dark jagged ridges (basalt, blackstone, tuff and gravel scree; upright basalt columns on the low sea
+# cliffs), green grass on the gentler ground, clear turquoise streams (the Fairy Pools).
+SKYE_ROCK = {"type": "minecraft:sequence", "sequence": [
+    cond(BELOW_Y(76), block("minecraft:basalt")),
+    cond(noise("surface", 0.25), block("minecraft:blackstone")),
+    cond(noise("surface", -0.15), block("minecraft:tuff")),
+    cond(noise("surface", -1e9, -0.5), block("minecraft:gravel")),
+    block("minecraft:smooth_basalt")]}
+biome("isle_of_skye", id=110, base="windswept_hills", temp=0.4, downfall=0.9,
+      colors={"grass_color": "#79a854", "foliage_color": "#5c8f3e", "water_color": "#3fbfc8"},
+      veg=["orogeny:trees_skye", "orogeny:heather_clumps", "minecraft:patch_grass_plain", "minecraft:patch_large_fern",
+           "orogeny:forest_rock_sparse"],
+      top={"type": "minecraft:sequence", "sequence": [cond(STEEP, SKYE_ROCK),
+                                                      cond(noise("surface_secondary", 0.55), block("minecraft:gravel"))]},
+      under={"type": "minecraft:sequence", "sequence": [cond(STEEP, SKYE_ROCK)]},
+      deep=(14, {"type": "minecraft:sequence", "sequence": [cond(STEEP, SKYE_ROCK)]}, "after"),
+      add_spawns={"creature": SHEEP[:1]})
 
 
 # ---- v1.5 part one: cave biomes (set by the biome source below the cave layer's start depth; pipeline/CaveBiomes) ----

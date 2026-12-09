@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "orogeny:alpine_meadow",
     "orogeny:blooming_plateau",
     "orogeny:temperate_highland"
   ]

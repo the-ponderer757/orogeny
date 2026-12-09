@@ -113,9 +113,9 @@
   "downfall": 0.5,
   "effects": {
     "water_color": "#3f76e4",
-    "grass_color": "#93a35e",
-    "foliage_color": "#7f9a50",
-    "dry_foliage_color": "#8a6b45"
+    "grass_color": "#a08c4e",
+    "foliage_color": "#b0603a",
+    "dry_foliage_color": "#9a5a36"
   },
   "features": [
     [],
@@ -171,6 +171,7 @@
     [
       "minecraft:glow_lichen",
       "orogeny:trees_tundra",
+      "minecraft:patch_red_shrub",
       "minecraft:flower_default",
       "minecraft:patch_berry_rare",
       "orogeny:forest_rock_sparse",

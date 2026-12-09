@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "orogeny:rhododendron_checked",
+  "features": [
+    {
+      "chance": 0.3,
+      "feature": "orogeny:rhododendron_large_checked"
+    },
+    {
+      "chance": 0.21429,
+      "feature": "minecraft:spruce_checked"
+    },
+    {
+      "chance": 0.09091,
+      "feature": "minecraft:birch_checked"
+    }
+  ]
+}

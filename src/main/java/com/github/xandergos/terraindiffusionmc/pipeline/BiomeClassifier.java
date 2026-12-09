@@ -319,6 +319,8 @@ public final class BiomeClassifier {
                         px.xm = wx; px.zm = wz; px.altM = altM; px.slope = slope; px.temp = temp; px.tSeason = tSeason;
                         px.precip = precip; px.pCV = pCV; px.treeMoisture = treeMoisture;
                         px.effMoisture = effTreeMoisture; px.growingSeason = growingSeason;
+                        px.coarseM = hasCoarse ? climate[6 * H * W + idx] : Float.NaN;
+                        px.upwelling = upwelling;
                         biome = regional.apply(biome, px);
                     }
                     if (riverDist != null && mainDist != null) {

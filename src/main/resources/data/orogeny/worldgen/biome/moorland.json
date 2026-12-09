@@ -113,7 +113,7 @@
   "downfall": 0.8,
   "effects": {
     "water_color": "#3f76e4",
-    "grass_color": "#8f9a55",
+    "grass_color": "#8a7f4a",
     "foliage_color": "#6f7f45",
     "dry_foliage_color": "#8b5a3a"
   },
@@ -177,6 +177,7 @@
       "minecraft:patch_red_shrub",
       "minecraft:patch_grass_plain",
       "orogeny:forest_rock_sparse",
+      "orogeny:heather_clumps",
       "orogeny:patch_heath"
     ],
     [

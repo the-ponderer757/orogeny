@@ -113,6 +113,19 @@ public final class BiomePalette {
         put(95, "Mirage isles", 0x3FD6C0);
         put(96, "Yosemite lowlands", 0x6FA84A);
         put(97, "Yellowstone", 0xC9B26A);
+        // Colourful biomes (Dec 9)
+        put(98, "Jacaranda Grove", 0x8A66D6);
+        put(99, "Rhododendron Highland", 0xD8508A);
+        put(100, "Maple Forest", 0xC42A1A);
+        put(101, "Lavender Fields", 0xA48AE0);
+        put(102, "Desert Superbloom", 0xF08A30);
+        put(103, "Alpine Meadow", 0x9AD0F0);
+        put(104, "Orchid Swamp", 0x4AA8C8);
+        put(105, "Rainbow Mountains", 0xE05AA0);
+        put(106, "Travertine Terraces", 0x9AF0F0);
+        put(107, "Southern Uplands", 0x72B448);
+        put(109, "Highlands", 0x8A7A5A);
+        put(110, "Isle of Skye", 0x3A4A44);
         put(133, "Mushroom Fields", 0xA070B0);
         // Shores
         put(130, "Beach", 0xF5E08A);

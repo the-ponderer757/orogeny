@@ -1,11 +1,14 @@
 {
   "replace": false,
   "values": [
+    "orogeny:alpine_meadow",
     "orogeny:aspen_parkland",
     "orogeny:blooming_plateau",
     "orogeny:blooming_valley",
+    "orogeny:lavender_fields",
     "orogeny:mediterranean_scrub",
     "orogeny:moorland",
+    "orogeny:southern_uplands",
     "orogeny:steppe",
     "orogeny:tallgrass_prairie",
     "orogeny:temperate_highland",

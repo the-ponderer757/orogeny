@@ -1195,6 +1195,7 @@ public final class LocalTerrainProvider {
         mushroomFields(blockTags1, elevFlat, biomeFlat, W);
         volcanicBiomes(blockTags1, elevFlat, biomeFlat, W);
         showpieceBiomes(blockTags1, elevFlat, biomeFlat, W);
+        if (TerrainDiffusionConfig.showpieces()) Travertine.apply(elevFlat, biomeFlat, rd == null ? null : rd[0], getSeed(), i1, j1, H, W, 1);
         mirageCliffs(elevFlat, biomeFlat, i1, j1, H, W, 1);
         GlacierShaper.Result ice = TerrainDiffusionConfig.glaciers()
                 ? GlacierShaper.apply(elevMargin2D, M, M, H, W, 1, i1, j1, climate, elevFlat, biomeFlat, blockTags1)
@@ -1285,6 +1286,7 @@ public final class LocalTerrainProvider {
         mushroomFields(blockTagsUp, elevOut, biomeFlat, W);
         volcanicBiomes(blockTagsUp, elevOut, biomeFlat, W);
         showpieceBiomes(blockTagsUp, elevOut, biomeFlat, W);
+        if (TerrainDiffusionConfig.showpieces()) Travertine.apply(elevOut, biomeFlat, rd == null ? null : rd[0], getSeed(), i1, j1, H, W, scale);
         mirageCliffs(elevOut, biomeFlat, i1, j1, H, W, scale);
         GlacierShaper.Result ice = TerrainDiffusionConfig.glaciers()
                 ? GlacierShaper.apply(elevUp, cropI1, cropJ1, H, W, scale, i1, j1, climate, elevOut, biomeFlat, blockTagsUp)
@@ -1358,6 +1360,8 @@ public final class LocalTerrainProvider {
                 AridLandforms.yosemiteBiomes(elev, biomes, canyonSegments(i1, j1, H, W, scale, true), field, i1, j1, H, W, scale);
             }
             if (TerrainDiffusionConfig.showpieces()) AridLandforms.yellowstoneBiomes(biomes, field, i1, j1, H, W, scale);
+            // Landslips under the escarpments of Skye (and, rarely, the Highlands), Dec 9.
+            if (full && TerrainDiffusionConfig.showpieces()) Landslips.apply(elev, biomes, riverDist, field, i1, j1, H, W, scale);
             if (tropic && aridOn && KarstTowers.mayApply(i1, j1, H, W, mpb)) {
                 KarstTowers.RiverNear rivers = TerrainDiffusionConfig.riversEnabled() ? this::riverNear : null;
                 KarstTowers.apply(elev, biomes, field, rivers, i1, j1, H, W, scale);

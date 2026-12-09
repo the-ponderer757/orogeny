@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:fancy_oak_checked",
+  "features": [
+    {
+      "chance": 0.25,
+      "feature": "minecraft:oak_checked"
+    },
+    {
+      "chance": 0.16,
+      "feature": "minecraft:cherry_checked"
+    },
+    {
+      "chance": 0.01587,
+      "feature": "minecraft:fallen_oak_tree"
+    }
+  ]
+}

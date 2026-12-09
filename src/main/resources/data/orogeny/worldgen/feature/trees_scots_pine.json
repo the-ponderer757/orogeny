@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:pine_checked",
+  "features": [
+    {
+      "chance": 0.25,
+      "feature": "minecraft:birch_checked"
+    },
+    {
+      "chance": 0.13333,
+      "feature": "minecraft:spruce_checked"
+    }
+  ]
+}
