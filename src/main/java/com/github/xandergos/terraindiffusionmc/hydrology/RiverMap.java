@@ -28,10 +28,10 @@ public final class RiverMap {
         public Params forScale(int scale, float density) {
             float f = SCALE_FACTOR[Math.max(1, Math.min(6, scale)) - 1] / density;
             streamQ *= f;
-            // Rivers and main rivers thin out more slowly than streams: fewer channels, but bigger ones.
-            float g = (float) Math.sqrt(f);
-            riverQ = Math.max(riverQ * g, streamQ * 1.5f);
-            mainQ = Math.max(mainQ * g, riverQ * 1.5f);
+            // A river is several times as wide as a stream, so its threshold rises as much: easing it made the fewer channels so
+            // wide that they covered as much ground as before.
+            riverQ *= f * 0.9f;
+            mainQ *= f * 0.9f;
             flowSteps = 224;
             return this;
         }

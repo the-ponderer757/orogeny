@@ -159,9 +159,15 @@ public final class RiverService {
         }
     }
 
-    private static final int MAX_REGIONS = 12;
+    private static final int MAX_REGIONS = 24;
     /** Farthest (native pixels) {@link Region#seaDistance} measures. */
     public static final float SEA_DIST_CAP = 48f;
+
+    /**
+     * Native pixels round its square a region keeps once computed. The flow is counted over a far wider margin than anyone
+     * reads, and keeping all of it took nearly three times the memory.
+     */
+    private static final int KEEP_MARGIN = 96;
 
     private final int size;
     private final int margin;
@@ -224,7 +230,7 @@ public final class RiverService {
             float[][] data = source.get(i0, j0, i0 + span, j0 + span);
             float[] hot = data.length > 2 ? data[2] : null;   // active volcanoes' hot ground (WorldPipeline#get)
             RiverMap.Result res = RiverMap.computeFull(data[0], data[1], hot, span, span, i0, j0, params);
-            Region region = new Region(i0, j0, span, span, res, data[1], ri, rj, size);
+            Region region = crop(res, data[1], span, ri, rj);
             cache.put(key, region);
             return region;
         } catch (RuntimeException e) {
@@ -232,5 +238,39 @@ public final class RiverService {
         } catch (Exception e) {
             throw new RuntimeException("River region " + ri + "," + rj + " failed", e);
         }
+    }
+
+    /** The region's square and {@link #KEEP_MARGIN} round it, cut out of what was computed. */
+    private Region crop(RiverMap.Result res, float[] climate, int span, int ri, int rj) {
+        int off = Math.max(0, margin - KEEP_MARGIN);
+        int i0 = ri * size - margin, j0 = rj * size - margin;
+        if (off == 0) return new Region(i0, j0, span, span, res, climate, ri, rj, size);
+        int s = span - 2 * off;
+        byte[] cls = new byte[s * s];
+        int[] down = new int[s * s];
+        for (int r = 0; r < s; r++) {
+            System.arraycopy(res.cls, (r + off) * span + off, cls, r * s, s);
+            for (int c = 0; c < s; c++) {
+                int d = res.downstream[(r + off) * span + off + c];
+                int dr = d / span - off, dc = d % span - off;
+                down[r * s + c] = d < 0 || dr < 0 || dc < 0 || dr >= s || dc >= s ? -1 : dr * s + dc;
+            }
+        }
+        RiverMap.Result cut = new RiverMap.Result(cls, down, crop(res.surface, 0, span, off, s), crop(res.elev, 0, span, off, s));
+        cut.size = crop(res.size, 0, span, off, s);
+        // Only temperature (channel 0) and precipitation (2) are kept.
+        float[] clim = null;
+        if (climate != null && climate.length >= 3 * span * span) {
+            clim = new float[3 * s * s];
+            for (int ch = 0; ch < 3; ch++) System.arraycopy(crop(climate, ch, span, off, s), 0, clim, ch * s * s, s * s);
+        }
+        return new Region(i0 + off, j0 + off, s, s, cut, clim, ri, rj, size);
+    }
+
+    private static float[] crop(float[] a, int channel, int span, int off, int s) {
+        if (a == null) return null;
+        float[] out = new float[s * s];
+        for (int r = 0; r < s; r++) System.arraycopy(a, channel * span * span + (r + off) * span + off, out, r * s, s);
+        return out;
     }
 }

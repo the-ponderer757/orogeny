@@ -113,9 +113,10 @@ public final class AridLandforms {
             BiomePatches.warp(wx, wz, at);
             float zone = smoothstep(MESA_ZONE_LEVEL, MESA_ZONE_LEVEL + 0.05f, MESA_ZONE.GetNoise(at[0], at[1]));
             if (zone <= 0f) continue;
-            boolean desert = isDryGround(biomes[k]);
-            if (desert && zone * a > 0.3f) biomes[k] = RegionalBiomes.BADLANDS_MESA;
-            if (!desert) continue;
+            // The biome stops at woods and oases, the terraces don't: ending them there would leave walls round each one.
+            if (isDryGround(biomes[k]) && zone * a > 0.3f + 0.2f * BiomeClassifier.edgeNoise(wx, wz)) {
+                biomes[k] = RegionalBiomes.BADLANDS_MESA;
+            }
             float raw = zone * a * smoothstep(250f, 500f, e);
             // Full strength over most of a mesa zone: half-strength terraces were low ledges like ripples (Calvin, Oct 26).
             float w = smoothstep(0.15f, 0.5f, raw);

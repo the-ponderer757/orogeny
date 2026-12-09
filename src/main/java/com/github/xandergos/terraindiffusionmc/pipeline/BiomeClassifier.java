@@ -31,6 +31,15 @@ public final class BiomeClassifier {
     private static final FastNoiseLite EDGE_RAIN = BiomePatches.fbm(8222, 1f / 5000f, 6, 0.55f);
     private static final float EDGE_TEMP_C = 0.9f, EDGE_RAIN_SHARE = 0.18f;
 
+    /** Small-scale wobble of the edge of lake ice (degrees C), in blocks: bays and tongues a few blocks to tens across. */
+    private static final FastNoiseLite ICE_EDGE = BiomePatches.fbm(8333, 1f / 45f, 4, 0.55f);
+    private static final float ICE_EDGE_C = 0.5f;
+
+    /** Noise (about -1..1) for roughening other biomes' climate borders, at world position in metres. */
+    static float edgeNoise(float xm, float zm) {
+        return EDGE_TEMP.GetNoise(xm, zm);
+    }
+
     private static FastNoiseLite makeFnl(int seed, float freq, int oct, float lac, float gain) {
         FastNoiseLite fnl = new FastNoiseLite(seed);
         fnl.SetNoiseType(FastNoiseLite.NoiseType.Perlin);
@@ -105,7 +114,7 @@ public final class BiomeClassifier {
     }
 
     /**
-     * As above; {@code snowOut} (H * W, or null) is set where the climate keeps snow on level ground, whatever the slope.
+     * As above; {@code snowOut} (H * W, or null) is set where lakes freeze: the snow line, whatever the slope, with a rougher edge.
      */
     public static short[] classify(float[] elev, float[] climate, int i0, int j0,
                                     float[] elevPadded, int H, int W, float pixelSizeM, long seed,
@@ -218,7 +227,8 @@ public final class BiomeClassifier {
                 boolean isSteep = slope > 0.78f;
                 boolean snowClimate = snowTemp < 0f && precip > 150f;
                 boolean hasSnow = snowClimate && !isSteep;
-                if (snowOut != null) snowOut[idx] = snowClimate && elevVal >= 0f;
+                if (snowOut != null) snowOut[idx] = elevVal >= 0f && precip > 150f
+                        && snowTemp + ICE_EDGE_C * ICE_EDGE.GetNoise(j0 + c, i0 + r) < 0f;
 
                 // Elevation/temp bands
                 float xm = (j0 + c) * pixelSizeM, zm = (i0 + r) * pixelSizeM;
