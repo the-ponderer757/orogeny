@@ -9,7 +9,7 @@
 
 ### Biomes
 - Biome borders are ragged and irregular instead of smooth ovals. Pale gardens keep their shape.
-- The red badlands desert comes as vast deserts tens of kilometres across instead of small patches, and painted mountains as whole ranges.
+- The red badlands desert comes as vast deserts tens of kilometres across instead of small patches (no more common overall, so there are fewer of them), and painted mountains as whole ranges.
 
 These change new chunks only; in an existing world, rivers and biomes won't line up where new chunks meet old ones.
 

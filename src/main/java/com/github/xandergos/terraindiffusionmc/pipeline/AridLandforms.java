@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class AridLandforms {
 
-    private static final FastNoiseLite MESA_ZONE = noise(7401, 1f / 60000f, 3);
+    private static final FastNoiseLite MESA_ZONE = noise(7401, 1f / 130000f, 3);
     private static final FastNoiseLite MESA_STEP = noise(7402, 1f / 1800f, 1);
     private static final FastNoiseLite MESA_PHASE = noise(7403, 1f / 2500f, 1);
     private static final FastNoiseLite CANYON_ZONE = noise(7404, 1f / 8000f, 2);
@@ -44,9 +44,9 @@ public final class AridLandforms {
     /**
      * Zone noise levels (2-octave simplex; 0.55 leaves ~10% of the world in the zone, 0.6 ~7%): higher = rarer. Mesa
      * zones are whole red-desert provinces tens of kilometres across since Dec 8 (Calvin: "a vast desert rather than a
-     * small patch"; they were blobs of ~2 km), over about an eighth of the world, where its climate is hot and dry.
+     * small patch", but no more common): about 3% of hot, dry land, as much as the ~2 km blobs they were, in few, big pieces.
      */
-    static final float MESA_ZONE_LEVEL = 0.42f, CANYON_ZONE_LEVEL = 0.55f, ERG_ZONE_LEVEL = 0.0f, HOODOO_ZONE_LEVEL = 0.2f;
+    static final float MESA_ZONE_LEVEL = 0.6f, CANYON_ZONE_LEVEL = 0.55f, ERG_ZONE_LEVEL = 0.0f, HOODOO_ZONE_LEVEL = 0.2f;
     /** Canyon half-width (native pixels) for a stream, a river and a main river (times 0.8-1.2 by channel). */
     static final float CANYON_HW_STREAM = 6f, CANYON_HW_RIVER = 10f, CANYON_HW_MAIN = 14f;
     /** How far past its half-width (fraction) a canyon segment is looked at; its profile is far above any rim there. */
