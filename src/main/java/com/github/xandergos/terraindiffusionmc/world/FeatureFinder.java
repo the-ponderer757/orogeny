@@ -99,7 +99,7 @@ public final class FeatureFinder {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("orogeny-find")
-                .requires(CommandAccess::operatorOrOwner)
+                .requires(CommandAccess.REQUIREMENT)
                 .then(literal("cave")
                         .then(argument("name", StringArgumentType.word())
                                 .suggests((ctx, builder) -> SuggestionContext.suggest(CAVES.keySet(), builder))

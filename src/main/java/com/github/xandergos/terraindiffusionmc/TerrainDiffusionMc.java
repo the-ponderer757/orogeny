@@ -63,7 +63,7 @@ public class TerrainDiffusionMc implements ModInitializer {
                 {
                     dispatcher.register(literal("orogeny-explore").executes(TerrainDiffusionMc::executeExplore));
                     dispatcher.register(literal("orogeny-column")
-                            .requires(com.github.xandergos.terraindiffusionmc.world.CommandAccess::operatorOrOwner)
+                            .requires(com.github.xandergos.terraindiffusionmc.world.CommandAccess.REQUIREMENT)
                             .executes(TerrainDiffusionMc::executeColumn));
                     FeatureFinder.register(dispatcher);
                 }
