@@ -4,8 +4,8 @@
   "decorators": [],
   "foliage_placer": {
     "type": "minecraft:random_spread_foliage_placer",
-    "foliage_height": 3,
-    "leaf_placement_attempts": 70,
+    "foliage_height": 2,
+    "leaf_placement_attempts": 80,
     "offset": 0,
     "radius": 3
   },
@@ -13,11 +13,25 @@
     "type": "minecraft:weighted",
     "entries": [
       {
-        "data": "minecraft:flowering_azalea_leaves",
+        "data": {
+          "id": "minecraft:flowering_azalea_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "true",
+            "waterlogged": "false"
+          }
+        },
         "weight": 3
       },
       {
-        "data": "minecraft:azalea_leaves",
+        "data": {
+          "id": "minecraft:azalea_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "true",
+            "waterlogged": "false"
+          }
+        },
         "weight": 1
       }
     ]

@@ -955,20 +955,23 @@ def clumps(feature, above, below=0, count=28, spread=5):
         {"type": "minecraft:offset", "x": tri(spread), "y": tri(2), "z": tri(spread)}, AIR_FILTER]}
 
 
-def rhododendron(base, radius, flowering_weight):
+def rhododendron(base, radius, flowering_weight, attempts):
     """Rhododendron trees (Himalayan tree rhododendron): a short twisting trunk under a dense rounded crown of flowering
-    azalea leaves (pink blossom) with some plain azalea leaves."""
+    azalea leaves (pink blossom) with some plain azalea leaves. The random-spread crown always strands a few leaves out of
+    reach of the trunk (vanilla azalea trees too, ~10%), which then decay away; the leaves are persistent so the crown
+    stays whole, and a two-layer crown with many attempts keeps it dense and connected."""
     with open(f"{VANILLA}/worldgen/feature/azalea_tree.json") as f:
         t = json.load(f)
     t["below_trunk_provider"] = "minecraft:soil_beneath_tree"
     t["trunk_provider"] = log("minecraft:dark_oak_log")
     t["trunk_placer"]["base_height"] = base
     t["foliage_placer"]["radius"] = radius
-    t["foliage_placer"]["foliage_height"] = 3
-    t["foliage_placer"]["leaf_placement_attempts"] = 70
+    t["foliage_placer"]["foliage_height"] = 2
+    t["foliage_placer"]["leaf_placement_attempts"] = attempts
+    persistent = lambda b: {"id": b, "properties": {"distance": "7", "persistent": "true", "waterlogged": "false"}}
     t["foliage_provider"] = {"type": "minecraft:weighted", "entries": [
-        {"data": "minecraft:flowering_azalea_leaves", "weight": flowering_weight},
-        {"data": "minecraft:azalea_leaves", "weight": 1}]}
+        {"data": persistent("minecraft:flowering_azalea_leaves"), "weight": flowering_weight},
+        {"data": persistent("minecraft:azalea_leaves"), "weight": 1}]}
     return t
 
 
@@ -987,8 +990,8 @@ FEATURES.update({
     "orchid_flowers": weighted_block(("minecraft:blue_orchid", 8), (PETALS, 2), ("minecraft:allium", 1)),
     # Rhododendron understorey: azalea bushes, mostly in flower.
     "azalea_bushes": weighted_block(("minecraft:flowering_azalea", 3), ("minecraft:azalea", 1)),
-    "rhododendron": rhododendron(4, 3, 3),
-    "rhododendron_large": rhododendron(6, 4, 4),
+    "rhododendron": rhododendron(4, 3, 3, 80),
+    "rhododendron_large": rhododendron(6, 4, 4, 140),
 })
 SELECTORS.update({
     # Jacaranda: spreading oaks whose leaves take the biome's violet foliage colour, a few pink cherries.
