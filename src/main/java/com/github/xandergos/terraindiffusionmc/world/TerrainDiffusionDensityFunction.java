@@ -206,11 +206,12 @@ public class TerrainDiffusionDensityFunction implements DensityFunction {
             if (caves) {
                 fillWithCaves(context, cache, beardifier, buffer, volume);
             } else {
-                int index = 0;
                 for (int z = 0; z < sizeZ; z++) {
                     int blockZ = volume.blockZ(z);
                     for (int x = 0; x < sizeX; x++) {
                         int target = columnTarget(context, cache, beardifier, volume.blockX(x), blockZ);
+                        // The volume's own index (26.4 orders columns x-major, 26.3 z-major); y runs within a column.
+                        int index = volume.indexUnchecked(x, 0, z);
                         for (int y = 0; y < sizeY; y++) buffer.set(index++, (float) (target - (minY + y * stepY)));
                     }
                 }
@@ -272,9 +273,10 @@ public class TerrainDiffusionDensityFunction implements DensityFunction {
             java.util.List<Beardifier.Rigid> colGuards = guards.isEmpty() ? null : new java.util.ArrayList<>();
             // Volcano craters and lava lakes stay sealed: no cave comes within VOLCANO_SEAL blocks of their ground.
             float[] seal = volcanoSeal(cache, volume.blockX(0), volume.blockZ(0), sizeX, sizeZ);
-            int index = 0;
             for (int z = 0; z < sizeZ; z++) {
                 for (int x = 0; x < sizeX; x++) {
+                    // The volume's own index for this column (26.4 orders columns x-major, 26.3 z-major).
+                    int index = volume.indexUnchecked(x, 0, z);
                     int c = x + z * sizeX, t = target[c], r = ref[c];
                     float rf = roof[c];
                     int sealFrom = seal == null || seal[c] <= 0f ? Integer.MAX_VALUE : t - (int) Math.ceil(seal[c]);

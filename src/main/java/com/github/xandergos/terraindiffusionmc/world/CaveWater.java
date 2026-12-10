@@ -122,7 +122,7 @@ public final class CaveWater {
             for (int qy = 0; qy < 4; qy++)
                 for (int qz = 0; qz < 4; qz++)
                     for (int qx = 0; qx < 4; qx++) {
-                        short id = fluidCave(sec.getBiome(qx, qy, qz), memo);
+                        short id = fluidCave(sec.getBiome(qx * 4 + 2, qy * 4 + 2, qz * 4 + 2), memo);
                         if (id < 0) continue;
                         if (layer == null) layer = CaveBiomes.forSeed(LocalTerrainProvider.getSeed());
                         if (lv == null) {

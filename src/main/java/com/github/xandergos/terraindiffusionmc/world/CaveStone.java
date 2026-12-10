@@ -144,7 +144,7 @@ public final class CaveStone {
             for (int qy = 0; qy < 4; qy++)
                 for (int qz = 0; qz < 4; qz++)
                     for (int qx = 0; qx < 4; qx++) {
-                        byte k = kind(sec.getBiome(qx, qy, qz), memo);
+                        byte k = kind(sec.getBiome(qx * 4 + 2, qy * 4 + 2, qz * 4 + 2), memo);
                         c[(qy * 4 + qz) * 4 + qx] = k;
                         has |= k != NONE;
                     }

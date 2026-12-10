@@ -54,7 +54,7 @@ public final class FumaroleCaves {
             for (int qy = 0; qy < 4; qy++)
                 for (int qz = 0; qz < 4; qz++)
                     for (int qx = 0; qx < 4; qx++) {
-                        Holder<Biome> h = sec.getBiome(qx, qy, qz);
+                        Holder<Biome> h = sec.getBiome(qx * 4 + 2, qy * 4 + 2, qz * 4 + 2);
                         cell[(qy * 4 + qz) * 4 + qx] = h.is(FUMAROLE);
                     }
             for (int y = 0; y < 16; y++)
