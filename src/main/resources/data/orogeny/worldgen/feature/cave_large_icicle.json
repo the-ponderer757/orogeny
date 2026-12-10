@@ -3,11 +3,11 @@
   "base_block": "minecraft:packed_ice",
   "column_radius": {
     "type": "minecraft:clamped",
-    "max_inclusive": 24,
+    "max_inclusive": 16,
     "min_inclusive": 4,
     "source": {
       "type": "minecraft:uniform",
-      "max_inclusive": 28,
+      "max_inclusive": 20,
       "min_inclusive": 4
     }
   },
@@ -34,5 +34,6 @@
     "type": "minecraft:uniform",
     "max_exclusive": 0.3,
     "min_inclusive": 0.0
-  }
+  },
+  "floor_to_ceiling_search_range": 96
 }

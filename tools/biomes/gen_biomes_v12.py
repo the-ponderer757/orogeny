@@ -1399,8 +1399,11 @@ def scaled_icicles():
 
 def scaled_large_icicle():
     f = load(f"{VANILLA}/worldgen/feature/large_icicle.json")
-    f["column_radius"] = {"type": "minecraft:clamped", "max_inclusive": 24, "min_inclusive": 4,
-                          "source": uniform(4, 28)}
+    # The column radius is capped at 16 by the game (vanilla already reaches it); the big chambers get bigger icicles
+    # by searching further for a floor and ceiling (30 blocks in vanilla) and by a longer height scale.
+    f["column_radius"] = {"type": "minecraft:clamped", "max_inclusive": 16, "min_inclusive": 4,
+                          "source": uniform(4, 20)}
+    f["floor_to_ceiling_search_range"] = 96
     f["height_scale"] = {"type": "minecraft:uniform", "max_exclusive": 2.4, "min_inclusive": 0.6}
     return f
 
