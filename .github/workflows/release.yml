@@ -77,7 +77,7 @@ jobs:
             echo "- **cuda**: NVIDIA GPUs with CUDA and cuDNN installed (see CUDA_INSTALL.md)."
             echo "- **cpu**: everything else; uses CoreML on Apple Silicon Macs."
             echo
-            echo "Requires Minecraft 26.3, Fabric Loader 0.19.5+, Fabric API and Java 25. The first launch downloads the terrain models (about 2.5 GB)."
+            echo "Requires Minecraft 26.4, Fabric Loader 0.20.1+, Fabric API and Java 25. The first launch downloads the terrain models (about 2.5 GB)."
           } >> notes.md
           cat notes.md
 
