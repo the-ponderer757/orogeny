@@ -8,7 +8,7 @@ import com.github.xandergos.terraindiffusionmc.pipeline.CoastPlan;
 import com.github.xandergos.terraindiffusionmc.pipeline.LocalTerrainProvider;
 import com.github.xandergos.terraindiffusionmc.pipeline.OceanFeatures;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -101,21 +101,21 @@ public final class FeatureFinder {
         dispatcher.register(literal("orogeny-find")
                 .requires(CommandAccess.REQUIREMENT)
                 .then(literal("cave")
-                        .then(argument("name", StringArgumentType.word())
+                        .then(argument("name", StringArgument.word())
                                 .suggests((ctx, builder) -> SuggestionContext.suggest(CAVES.keySet(), builder))
                                 .executes(FeatureFinder::executeCave)))
                 .then(literal("biome")
-                        .then(argument("name", StringArgumentType.word())
+                        .then(argument("name", StringArgument.word())
                                 .suggests((ctx, builder) -> SuggestionContext.suggest(BIOMES.keySet(), builder))
                                 .executes(FeatureFinder::executeBiome)))
-                .then(argument("feature", StringArgumentType.word())
+                .then(argument("feature", StringArgument.word())
                         .suggests((ctx, builder) -> SuggestionContext.suggest(KINDS.keySet(), builder))
                         .executes(FeatureFinder::execute)));
     }
 
     private static int execute(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        String word = StringArgumentType.getString(ctx, "feature");
+        String word = StringArgument.getString(ctx, "feature");
         String[] kind = KINDS.get(word);
         if (kind == null) {
             source.sendFailure(Component.literal("Unknown feature \"" + word + "\". Try one of: " + String.join(", ", KINDS.keySet())));
@@ -187,7 +187,7 @@ public final class FeatureFinder {
 
     private static int executeBiome(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        String word = StringArgumentType.getString(ctx, "name");
+        String word = StringArgument.getString(ctx, "name");
         Integer id = BIOMES.get(word);
         if (id == null) {
             source.sendFailure(Component.literal("Unknown biome \"" + word + "\". Try one of: " + String.join(", ", BIOMES.keySet())));
@@ -284,7 +284,7 @@ public final class FeatureFinder {
 
     private static int executeCave(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        String word = StringArgumentType.getString(ctx, "name");
+        String word = StringArgument.getString(ctx, "name");
         Short id = CAVES.get(word);
         if (id == null) {
             source.sendFailure(Component.literal("Unknown cave \"" + word + "\". Try one of: " + String.join(", ", CAVES.keySet())));
