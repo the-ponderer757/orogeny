@@ -51,7 +51,7 @@ public abstract class OceanMonumentMixin {
                                               CallbackInfoReturnable<PiecesContainer> cir) {
         try {
             PiecesContainer rebuilt = cir.getReturnValue();
-            if (rebuilt == null || rebuilt == savedPieces || rebuilt.isEmpty() || savedPieces.isEmpty()) return;
+            if (rebuilt == null || rebuilt == savedPieces || rebuilt.pieces().isEmpty() || savedPieces.pieces().isEmpty()) return;
             int dy = savedPieces.pieces().get(0).getBoundingBox().minY() - rebuilt.pieces().get(0).getBoundingBox().minY();
             if (dy == 0) return;
             for (StructurePiece piece : rebuilt.pieces()) piece.move(0, dy, 0);

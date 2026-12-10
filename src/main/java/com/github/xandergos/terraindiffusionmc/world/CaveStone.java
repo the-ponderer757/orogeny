@@ -40,6 +40,25 @@ public final class CaveStone {
     // Round C.
     // 13 was a hall's pillars (polished basalt); unused since Oct 27.
     private static final byte SELENITE = 14;
+    /** Icy caves (Dec 9, 26.4): banded packed ice and calcite, in vanilla 26.4's ice cave style. */
+    private static final byte ICY = 15;
+    private static final ResourceKey<Biome> ICY_CAVES = key("icy_caves");
+    /**
+     * The icy caves' banding field: like vanilla 26.4's ice_cave_gradient (octaves of 16 and 4 blocks at equal weight)
+     * but 2.5 times larger, 40 and 10 blocks, to suit Orogeny's bigger caves.
+     */
+    private static final com.github.xandergos.terraindiffusionmc.pipeline.FastNoiseLite ICE_GRADIENT = iceGradient();
+
+    private static com.github.xandergos.terraindiffusionmc.pipeline.FastNoiseLite iceGradient() {
+        var n = new com.github.xandergos.terraindiffusionmc.pipeline.FastNoiseLite(78301);
+        n.SetNoiseType(com.github.xandergos.terraindiffusionmc.pipeline.FastNoiseLite.NoiseType.OpenSimplex2);
+        n.SetFrequency(1f / 40f);
+        n.SetFractalType(com.github.xandergos.terraindiffusionmc.pipeline.FastNoiseLite.FractalType.FBm);
+        n.SetFractalOctaves(2);
+        n.SetFractalLacunarity(4f);
+        n.SetFractalGain(1f);
+        return n;
+    }
     private static final ResourceKey<Biome> GIANT_SELENITE_BEAMS = key("giant_selenite_beams");
     /** The selenite chamber's hot walls: granite and tuff with smooth basalt and magma seams. */
     private static final BlockState[] HOT_BEDS = {b(Blocks.GRANITE), b(Blocks.TUFF), b(Blocks.GRANITE),
@@ -104,7 +123,7 @@ public final class CaveStone {
                     : h.is(TUFF_CAVES) ? TUFF : h.is(SALT_CAVES) ? SALT : h.is(KARST_CAVES) ? KARST
                     : h.is(MOLTEN_CAVERN) ? MOLTEN : h.is(LAVA_TUBES) ? TUBES : h.is(CRYSTALLINE_CHASM) ? CRYSTAL
                     : h.is(SLOT_CANYON_CAVES) ? SLOT : h.is(GLACIER_CAVES) ? GLACIER : h.is(GIANT_GEODE_HALL) ? GEODE
-                    : h.is(GIANT_SELENITE_BEAMS) ? SELENITE : NONE;
+                    : h.is(GIANT_SELENITE_BEAMS) ? SELENITE : h.is(ICY_CAVES) ? ICY : NONE;
             memo.put(h, k);
         }
         return k;
@@ -125,7 +144,7 @@ public final class CaveStone {
             for (int qy = 0; qy < 4; qy++)
                 for (int qz = 0; qz < 4; qz++)
                     for (int qx = 0; qx < 4; qx++) {
-                        byte k = kind(sec.getNoiseBiome(qx, qy, qz), memo);
+                        byte k = kind(sec.getBiome(qx, qy, qz), memo);
                         c[(qy * 4 + qz) * 4 + qx] = k;
                         has |= k != NONE;
                     }
@@ -179,6 +198,9 @@ public final class CaveStone {
                             rock = bands(MOLTEN_BEDS, bx, by, bz, 2, 5);
                         } else if (k == TUBES) {
                             rock = bands(TUBE_BEDS, bx, by, bz, 2, 4);
+                        } else if (k == ICY) {
+                            rock = iceBand(bx, by, bz);
+                            if (rock == null) continue;
                         } else if (k == GLACIER) {
                             rock = bands(ICE_BEDS, bx, by, bz, 2, 5);
                         } else if (k == CRYSTAL) {
@@ -207,6 +229,17 @@ public final class CaveStone {
                 }
             }
         }
+    }
+
+    /**
+     * The icy caves' rock at a block, from the banding field, with vanilla 26.4's ice cave thresholds: thin calcite
+     * bands between thick packed ice, plain rock (null: left as it is) where the field runs out of range.
+     */
+    private static BlockState iceBand(int x, int y, int z) {
+        float g = ICE_GRADIENT.GetNoise(x, y, z);
+        if (g < -0.6f || g >= 0.7f) return null;
+        if (g < -0.5f || (g >= 0.2f && g < 0.3f) || g >= 0.5f) return b(Blocks.CALCITE);
+        return b(Blocks.PACKED_ICE);
     }
 
     /** Gently tilted beds: the band index follows y (times {@code thick}) plus a slow tilt, hashed to a block. */

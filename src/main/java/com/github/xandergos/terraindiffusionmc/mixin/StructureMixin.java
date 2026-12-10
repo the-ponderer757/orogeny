@@ -51,14 +51,14 @@ public abstract class StructureMixin {
      */
     @Inject(method = "generate", at = @At("RETURN"), cancellable = true, require = 0)
     private void terra$noLandStructuresOverWater(Holder<Structure> selected, ResourceKey<Level> dimension,
-                                                 RegistryAccess registryAccess, ChunkGenerator chunkGenerator,
+                                                 net.minecraft.core.HolderGetter.Provider registryAccess, ChunkGenerator chunkGenerator,
                                                  BiomeSource biomeSource, Climate.Sampler climateSampler,
                                                  RandomState randomState, StructureTemplateManager structureTemplateManager,
-                                                 long seed, ChunkPos sourceChunkPos, int references,
+                                                 long seed, ChunkPos sourceChunkPos,
                                                  LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome,
                                                  CallbackInfoReturnable<StructureStart> cir) {
         StructureStart start = cir.getReturnValue();
-        if (start == null || !start.isValid() || !(biomeSource instanceof TerrainDiffusionBiomeSource)) return;
+        if (start == null || !(biomeSource instanceof TerrainDiffusionBiomeSource)) return;
         Structure self = (Structure) (Object) this;
         if (!terra$isLandStructure(self)) return;
         try {
@@ -67,7 +67,7 @@ public abstract class StructureMixin {
                 BoundingBox bb = piece.getBoundingBox();
                 boxes.add(new int[]{bb.minX(), bb.minZ(), bb.maxX(), bb.maxZ()});
             }
-            if (InlandWater.wetFraction(boxes, 4) > MAX_WET_FRACTION) cir.setReturnValue(StructureStart.INVALID_START);
+            if (InlandWater.wetFraction(boxes, 4) > MAX_WET_FRACTION) cir.setReturnValue(null);   // 26.4: no start is null (INVALID_START is gone)
         } catch (RuntimeException e) {
             // Never let this check break structure generation.
         }

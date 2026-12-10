@@ -3,6 +3,7 @@
   "values": [
     "orogeny:arctic",
     "orogeny:glacier",
+    "orogeny:icy_caves",
     "orogeny:polar_desert",
     "orogeny:treeline",
     "orogeny:tundra"

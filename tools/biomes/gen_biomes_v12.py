@@ -3,7 +3,7 @@
 Generates the data for Terra's v1.2 biomes (real-world land biomes, biomes plan v1.2): biome files, their trees and
 ground cover (configured and placed features), biome tags and the surface rules in Terra's material rule.
 
-Every biome starts from a vanilla 26.3 biome (its mob spawns, music, sky, carvers and every feature step except
+Every biome starts from a vanilla 26.4 biome (its mob spawns, music, sky, carvers and every feature step except
 vegetation) and gets its own temperature, colours, vegetation and surface. Tags: each biome joins every vanilla biome
 tag its base biome is listed in directly (so structures, villages, mob variants and animal variants follow the base),
 plus any extra tags given here. Only vanilla blocks are used.
@@ -18,7 +18,7 @@ import math
 import os
 import sys
 
-VANILLA = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/tc/vdata/data/minecraft"
+VANILLA = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/tc/vdata264/data/minecraft"
 RES = "src/main/resources/data"
 TERRA = f"{RES}/orogeny/worldgen"
 MC_TAGS = f"{RES}/minecraft/tags/worldgen/biome"
@@ -1368,10 +1368,56 @@ cave_biome("fungal_caves", 146, 0.8, downfall=0.9,
 cave_biome("underground_jungle", 147, 0.95, downfall=0.9,
            under=["orogeny:cave_jungle_floor", "orogeny:cave_jungle_ceiling"],
            veg=["orogeny:cave_jungle_bamboo", "orogeny:cave_jungle_bushes", "orogeny:cave_jungle_vines", "orogeny:cave_glow_lichen"])
-cave_biome("icy_caves", 148, -0.5, downfall=0.4,
-           under=["orogeny:cave_icy_floor", "orogeny:cave_icy_ceiling", "orogeny:cave_icicles", "orogeny:cave_ice_spikes"],
-           ores=["orogeny:cave_ore_packed_ice", "orogeny:cave_ore_ice", "orogeny:cave_ore_blue_ice", "orogeny:cave_ore_snow"],
-           spawns_from="snowy_plains")
+# Icy caves (Dec 9, 26.4): in the style of vanilla 26.4's ice caves at Orogeny's scale. The rock is banded packed ice
+# and calcite (world/CaveStone, a 3D gradient like vanilla's ice_cave_gradient but about 2.5 times larger, for
+# Orogeny's bigger caves), icicles hang in clusters from packed-ice ceilings, large packed-ice icicles stand and hang
+# (larger than vanilla's: the big chambers give them room), glowing ice crystals on packed ice are the only light (no
+# glow lichen), snow patches on the floors, brittle-ice crevasses over water. Vanilla's ice cave ores, spawns (strays,
+# frostbites), water and fog colours; no dirt or granite.
+def vanilla_cave_placed(name, per_256=1.0, count=None):
+    """A vanilla 26.4 placed feature with its height range swapped for Orogeny's cave layer (so it reaches caves inside
+    mountains, with the same density per block), and optionally a new count."""
+    p = load(f"{VANILLA}/worldgen/placed_feature/{name}.json")
+    mods = []
+    for m in p["placement"]:
+        if m["type"] == "minecraft:height_range":
+            m = {"type": "orogeny:cave_layer", "per_256": per_256}
+        elif count is not None and m["type"] == "minecraft:count" and not mods:
+            m = {"type": "minecraft:count", "count": count}
+        mods.append(m)
+    return {"feature": p["feature"], "placement": mods}
+
+
+def scaled_icicles():
+    f = load(f"{VANILLA}/worldgen/feature/icicle_cluster.json")
+    f["radius"] = 10
+    f["floor_to_ceiling_search_range"] = 48
+    f["height"] = uniform(3, 6)
+    f["max_distance_from_center_affecting_height_bias"] = 12
+    return f
+
+
+def scaled_large_icicle():
+    f = load(f"{VANILLA}/worldgen/feature/large_icicle.json")
+    f["column_radius"] = {"type": "minecraft:clamped", "max_inclusive": 24, "min_inclusive": 4,
+                          "source": uniform(4, 28)}
+    f["height_scale"] = {"type": "minecraft:uniform", "max_exclusive": 2.4, "min_inclusive": 0.6}
+    return f
+
+
+CAVE_ICE_FEATURES = {"cave_icicle_cluster": scaled_icicles, "cave_large_icicle": scaled_large_icicle}
+CAVE_ICE_PLACED = {
+    "cave_icicle_clusters": lambda: dict(vanilla_cave_placed("icicle_cluster"), feature="orogeny:cave_icicle_cluster"),
+    "cave_large_icicles": lambda: dict(vanilla_cave_placed("large_icicle"), feature="orogeny:cave_large_icicle"),
+    "cave_ice_crystals": lambda: vanilla_cave_placed("ice_crystals"),
+    "cave_snow_layers": lambda: vanilla_cave_placed("snow_layers"),
+    "cave_ice_crevasses": lambda: vanilla_cave_placed("ice_crevasse"),
+}
+biome("icy_caves", id=148, base="ice_caves", temp=-0.5, downfall=0.4, colors={}, veg=[], top=None, cave=True, lichen=False,
+      steps={2: ["minecraft:amethyst_geode", "orogeny:cave_large_icicles"],
+             7: ["orogeny:cave_snow_layers", "orogeny:cave_ice_crystals", "orogeny:cave_icicle_clusters",
+                 "orogeny:cave_ice_crevasses"]},
+      drop_attrs=["minecraft:audio/background_music"])
 # Fumarole caves (Nov 2): caves melted into ice by volcanic heat under cold ground, as at Kverkfjöll in Iceland or
 # under Mount Erebus. Walls and ceilings of packed and blue ice with icicles, snow and ice floors, magma seams in the
 # rock, warm sulfur pools (vanilla's sulfur pool: potent sulfur under water, which steams and erupts) and sulfur crusts
@@ -1681,6 +1727,10 @@ def main():
     global V12, MANAGED
     V12 = [f"orogeny:{n}" for n in B]
     MANAGED = V12 + ["minecraft:mushroom_fields"]
+    for name, mk in CAVE_ICE_FEATURES.items():
+        FEATURES[name] = mk()
+    for name, mk in CAVE_ICE_PLACED.items():
+        PLACED[name] = mk()
     for name, f in FEATURES.items():
         write(f"{TERRA}/feature/{name}.json", f)
     for name, (default, options) in SELECTORS.items():
@@ -1718,7 +1768,7 @@ def main():
         out["effects"] = eff
         steps = [list(s) for s in base["features"]]
         steps[1] = steps[1] + d.get("lakes", [])
-        steps[9] = ["minecraft:glow_lichen"] + d["veg"]
+        steps[9] = (["minecraft:glow_lichen"] if d.get("lichen", True) else []) + d["veg"]
         for k, lst in d.get("steps", {}).items():
             steps[k] = list(lst)
         for k, lst in d.get("add_steps", {}).items():
@@ -1818,6 +1868,10 @@ def main():
     seq[i0:i0] = deep_before
     i4 = next(i for i, r in enumerate(seq) if is_depth(r, 4))
     seq[i4 + 1:i4 + 1] = deep_after
+    # 26.4 dropped the noise settings' default block: whatever no rule claims is stone.
+    stone = {"type": "minecraft:block", "result_state": "minecraft:stone"}
+    if seq[-1] != stone:
+        seq.append(stone)
     write(MATERIAL_RULE, mr)
     # Vanilla's icebergs are replaced by Terra's iceberg fields (world/Icebergs): never place them.
     for f in ("iceberg_packed", "iceberg_blue"):
@@ -1834,7 +1888,7 @@ grove jagged_peaks jungle lukewarm_ocean mangrove_swamp meadow ocean old_growth_
 old_growth_spruce_taiga pale_garden plains river savanna savanna_plateau snowy_beach snowy_plains snowy_slopes
 snowy_taiga sparse_jungle stony_peaks stony_shore sunflower_plains swamp taiga warm_ocean windswept_forest
 windswept_gravelly_hills windswept_hills windswept_savanna mushroom_fields dripstone_caves lush_caves
-sulfur_caves deep_dark""".split()
+sulfur_caves deep_dark ice_caves""".split()
 TERRA_FIXED = ["dark_forest", "forest_sparse", "taiga_sparse", "snowy_taiga_sparse"]
 
 

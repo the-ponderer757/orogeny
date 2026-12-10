@@ -1,0 +1,23 @@
+{
+  "feature": "orogeny:cave_icicle_cluster",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 64,
+        "min_inclusive": 24
+      }
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "orogeny:cave_layer",
+      "per_256": 1.0
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -37,6 +37,12 @@ public record CaveLayerPlacement(float per256) implements PlacementModifier {
         for (int k = 0; k < n; k++) output.accept(origin.atY(minY + random.nextInt(top - minY + 1)));
     }
 
+    /** Vertical only (26.4 asks every placement modifier how it widens the horizontal spread): unchanged. */
+    @Override
+    public net.minecraft.util.InclusiveRange<Integer> modifyXzDomain(net.minecraft.util.InclusiveRange<Integer> inputDomain) {
+        return inputDomain;
+    }
+
     /** Registers {@code orogeny:cave_layer}; called once from the mod initializer, before data packs load. */
     public static void register() {
         net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,

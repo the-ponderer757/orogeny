@@ -12,7 +12,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -102,14 +102,14 @@ public final class FeatureFinder {
                 .requires(CommandAccess::operatorOrOwner)
                 .then(literal("cave")
                         .then(argument("name", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(CAVES.keySet(), builder))
+                                .suggests((ctx, builder) -> SuggestionContext.suggest(CAVES.keySet(), builder))
                                 .executes(FeatureFinder::executeCave)))
                 .then(literal("biome")
                         .then(argument("name", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(BIOMES.keySet(), builder))
+                                .suggests((ctx, builder) -> SuggestionContext.suggest(BIOMES.keySet(), builder))
                                 .executes(FeatureFinder::executeBiome)))
                 .then(argument("feature", StringArgumentType.word())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(KINDS.keySet(), builder))
+                        .suggests((ctx, builder) -> SuggestionContext.suggest(KINDS.keySet(), builder))
                         .executes(FeatureFinder::execute)));
     }
 

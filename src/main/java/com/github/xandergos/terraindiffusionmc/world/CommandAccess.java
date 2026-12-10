@@ -12,7 +12,8 @@ import java.util.function.Predicate;
  * public server anyone could teleport anywhere with /orogeny-find).
  */
 public final class CommandAccess {
-    private static final Predicate<CommandSourceStack> OPERATORS = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    private static final Predicate<CommandSourceStack> OPERATORS = Commands.hasPermission(
+            new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 
     private CommandAccess() {
     }

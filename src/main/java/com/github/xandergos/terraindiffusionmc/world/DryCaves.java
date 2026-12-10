@@ -29,6 +29,12 @@ public final class DryCaves {
     private DryCaves() {
     }
 
+    /**
+     * Sea level of the Orogeny chunk this thread is building (26.4's one-pass fill, see the chunk generator mixins), or
+     * null while building any other generator's chunk. Lives here because mixin classes can't be referenced.
+     */
+    public static final ThreadLocal<Integer> BUILDING_SEA_LEVEL = new ThreadLocal<>();
+
     /** The aquifer to carve this chunk with: the vanilla one, or one that keeps caves under land dry. */
     public static Aquifer wrap(ChunkAccess chunk, Aquifer inner, int seaLevel) {
         byte[] kind = classify(chunk, seaLevel);

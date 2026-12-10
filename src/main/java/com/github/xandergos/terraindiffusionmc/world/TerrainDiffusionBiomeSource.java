@@ -136,11 +136,11 @@ public class TerrainDiffusionBiomeSource extends BiomeSource {
     }
 
     /**
-     * 26.3 asks biome sources for a resolver bound to a climate sampler. This source ignores the
+     * 26.3 and 26.4 ask biome sources for a resolver bound to a climate sampler (a NoiseBiomeResolver since 26.4). This source ignores the
      * climate sampler entirely and reads biome ids straight from the Terrain Diffusion tiles.
      */
     @Override
-    public BiomeResolver createResolver(Climate.Sampler sampler) {
+    public net.minecraft.world.level.biome.NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
         return this::getNoiseBiome;
     }
 

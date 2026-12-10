@@ -33,8 +33,7 @@ public abstract class BoatFloatMixin {
         // and rising there would carry the boat up the fall like a lift.
         net.minecraft.core.BlockPos top = net.minecraft.core.BlockPos.containing(self.getX(), self.getBoundingBox().maxY + 0.01, self.getZ());
         net.minecraft.world.level.material.FluidState above = self.level().getFluidState(top);
-        if (!above.isEmpty() && !above.isSource() && above.hasProperty(net.minecraft.world.level.material.FlowingFluid.FALLING)
-                && above.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING)) return;
+        if (!above.isEmpty() && !above.isSource() && above.isFalling()) return;
         Vec3 v = self.getDeltaMovement();
         self.setDeltaMovement(v.x, Math.min(RISE_MAX, Math.max(v.y, 0.0) + RISE_ACCEL), v.z);
     }

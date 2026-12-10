@@ -99,7 +99,7 @@ public final class CaveWaterDrain {
                 if (sec == null || sec.hasOnlyAir() || !sec.getBiomes().maybeHas(CaveWaterDrain::fluidCave)
                         || !sec.getStates().maybeHas(CaveWaterDrain::isSource)) continue;
                 boolean[] cell = new boolean[64];
-                for (int q = 0; q < 64; q++) cell[q] = fluidCave(sec.getNoiseBiome(q & 3, q >> 4, (q >> 2) & 3));
+                for (int q = 0; q < 64; q++) cell[q] = fluidCave(sec.getBiome(q & 3, q >> 4, (q >> 2) & 3));
                 for (int ly = 0; ly < 16; ly++)
                     for (int lz = 0; lz < 16; lz++)
                         for (int lx = 0; lx < 16; lx++) {
@@ -217,7 +217,7 @@ public final class CaveWaterDrain {
                             if (!sec.getBlockState(lx, ly, lz).isAir()) continue;
                             int ax = ox + lx, az = oz + lz, ay = y - minY;
                             if (!com.github.xandergos.terraindiffusionmc.pipeline.CoastBand.flooded(x0 + ax, z0 + az, surface)) continue;
-                            if (fluidCave(sec.getNoiseBiome(lx >> 2, ly >> 2, lz >> 2))) continue;
+                            if (fluidCave(sec.getBiome(lx >> 2, ly >> 2, lz >> 2))) continue;
                             boolean wet = false;
                             for (int k = 0; k < 6 && !wet; k++) {
                                 int bx = ax + nx[k], bz = az + nz[k], by = ay + ny[k];
@@ -250,7 +250,7 @@ public final class CaveWaterDrain {
                 if (!com.github.xandergos.terraindiffusionmc.pipeline.CoastBand.flooded(x0 + ax, z0 + az, surface)) continue;
                 ChunkAccess c = cs[(az >> 4) * 3 + (ax >> 4)];
                 LevelChunkSection sec = c.getSections()[((minY + ay) >> 4) - minSection];
-                if (sec != null && fluidCave(sec.getNoiseBiome((ax & 15) >> 2, ((minY + ay) & 15) >> 2, (az & 15) >> 2))) continue;
+                if (sec != null && fluidCave(sec.getBiome((ax & 15) >> 2, ((minY + ay) & 15) >> 2, (az & 15) >> 2))) continue;
                 set(cs, ax, minY + ay, az, minSection, water);
                 if (tail == queue.length) {
                     System.arraycopy(queue, head, queue, 0, tail - head);
