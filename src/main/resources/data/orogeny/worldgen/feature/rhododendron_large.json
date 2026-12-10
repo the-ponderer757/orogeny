@@ -1,7 +1,11 @@
 {
   "type": "minecraft:tree",
   "below_trunk_provider": "minecraft:soil_beneath_tree",
-  "decorators": [],
+  "decorators": [
+    {
+      "type": "orogeny:prune_stranded_leaves"
+    }
+  ],
   "foliage_placer": {
     "type": "minecraft:random_spread_foliage_placer",
     "foliage_height": 2,
@@ -13,25 +17,11 @@
     "type": "minecraft:weighted",
     "entries": [
       {
-        "data": {
-          "id": "minecraft:flowering_azalea_leaves",
-          "properties": {
-            "distance": "7",
-            "persistent": "true",
-            "waterlogged": "false"
-          }
-        },
+        "data": "minecraft:flowering_azalea_leaves",
         "weight": 4
       },
       {
-        "data": {
-          "id": "minecraft:azalea_leaves",
-          "properties": {
-            "distance": "7",
-            "persistent": "true",
-            "waterlogged": "false"
-          }
-        },
+        "data": "minecraft:azalea_leaves",
         "weight": 1
       }
     ]

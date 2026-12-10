@@ -21,6 +21,7 @@
     "OceanMonumentMixin",
     "StructureMixin",
     "StructurePieceMixin",
+    "TreeDecoratorTypeInvoker",
     "TropicalFishSpawnMixin",
     "WaterAnimalSpawnMixin"
   ],

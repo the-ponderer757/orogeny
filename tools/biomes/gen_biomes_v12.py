@@ -958,8 +958,9 @@ def clumps(feature, above, below=0, count=28, spread=5):
 def rhododendron(base, radius, flowering_weight, attempts):
     """Rhododendron trees (Himalayan tree rhododendron): a short twisting trunk under a dense rounded crown of flowering
     azalea leaves (pink blossom) with some plain azalea leaves. The random-spread crown always strands a few leaves out of
-    reach of the trunk (vanilla azalea trees too, ~10%), which then decay away; the leaves are persistent so the crown
-    stays whole, and a two-layer crown with many attempts keeps it dense and connected."""
+    reach of the trunk (vanilla azalea trees too, ~10%), which would decay soon after the chunk loads;
+    orogeny:prune_stranded_leaves removes those as the tree grows, and the rest stay ordinary leaves, so a felled tree
+    still loses its crown. A two-layer crown with many attempts keeps it dense after pruning."""
     with open(f"{VANILLA}/worldgen/feature/azalea_tree.json") as f:
         t = json.load(f)
     t["below_trunk_provider"] = "minecraft:soil_beneath_tree"
@@ -968,10 +969,10 @@ def rhododendron(base, radius, flowering_weight, attempts):
     t["foliage_placer"]["radius"] = radius
     t["foliage_placer"]["foliage_height"] = 2
     t["foliage_placer"]["leaf_placement_attempts"] = attempts
-    persistent = lambda b: {"id": b, "properties": {"distance": "7", "persistent": "true", "waterlogged": "false"}}
     t["foliage_provider"] = {"type": "minecraft:weighted", "entries": [
-        {"data": persistent("minecraft:flowering_azalea_leaves"), "weight": flowering_weight},
-        {"data": persistent("minecraft:azalea_leaves"), "weight": 1}]}
+        {"data": "minecraft:flowering_azalea_leaves", "weight": flowering_weight},
+        {"data": "minecraft:azalea_leaves", "weight": 1}]}
+    t["decorators"] = [{"type": "orogeny:prune_stranded_leaves"}]
     return t
 
 
