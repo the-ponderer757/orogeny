@@ -8,9 +8,9 @@ Copy the parts below into each site. Both accept Markdown for the description.
 |---|---|
 | Name | Orogeny |
 | Slug / URL | `orogeny` (check it is free first) |
-| Summary (Modrinth, max 256 chars) | Realistic AI-generated terrain for Fabric: continents, mountain ranges up to Y 2031, rivers that drain real watersheds, coasts and islands, caves under everything, and 85 new biomes. Vanilla blocks only. |
+| Summary (Modrinth, max 256 chars) | Realistic AI-generated terrain for Fabric: continents, mountain ranges up to Y 2031, rivers that drain real watersheds, coasts and islands, caves under everything, and 97 new biomes. Vanilla blocks only. |
 | Categories | Worldgen, Adventure, Decoration (Modrinth: *worldgen* primary; CurseForge: *World Gen*, *Biomes*) |
-| Loader / version | Fabric, Minecraft 26.3 |
+| Loader / version | Fabric, Minecraft 26.4 |
 | Environment | Server: required. Client: optional (needed for singleplayer and to create worlds; joining a server without it should work but is untested) |
 | Dependencies | Fabric API (required) |
 | License | MIT |
@@ -20,9 +20,9 @@ Copy the parts below into each site. Both accept Markdown for the description.
 
 **Files to upload per version:** all three jars from the GitHub release, with these display names and notes:
 
-- `orogeny-1.0.0-windows+26.3.jar`, "Windows (any GPU)": recommended for Windows.
-- `orogeny-1.0.0-cuda+26.3.jar`, "CUDA (NVIDIA)": needs CUDA and cuDNN installed.
-- `orogeny-1.0.0-cpu+26.3.jar`, "CPU / macOS": works everywhere; fast on Apple Silicon, slow elsewhere.
+- `orogeny-1.1.0-windows+26.4.jar`, "Windows (any GPU)": recommended for Windows.
+- `orogeny-1.1.0-cuda+26.4.jar`, "CUDA (NVIDIA)": needs CUDA and cuDNN installed.
+- `orogeny-1.1.0-cpu+26.4.jar`, "CPU / macOS": works everywhere; fast on Apple Silicon, slow elsewhere.
 
 The cuda jar is about 560 MB (it bundles NVIDIA's CUDA runtime), which is likely over the stores' upload limits. Upload the windows and cpu jars to Modrinth (one version, windows primary) and CurseForge (windows main, cpu additional), and link the GitHub release for the cuda jar in the description.
 
@@ -43,14 +43,14 @@ Orogeny replaces the overworld with terrain drawn by [Terrain Diffusion](https:/
 - **Real-scale terrain.** One block is 5 to 30 real metres; you pick the scale when you create a world. Mountain ranges climb to Y 2031, and the sea floor falls away over a continental shelf into the abyss.
 - **Rivers and lakes.** Water drains downhill over the terrain: streams join into navigable rivers that carve their own valleys, basins fill into lakes, and deltas, oxbow lakes, waterfalls and alluvial fans form where the ground calls for them.
 - **Oceans and coasts.** Volcanic islands and atolls, reefs and lagoons, barrier islands, sea stacks and arches, sea caves, spits and tombolos, rift seas and deep trenches, iceberg fields and arctic ice islands.
-- **85 new biomes, placed by climate.** Boreal forests, rainforests, cloud forests, redwoods, steppe, tundra, salt flats and glaciers, plus showpieces such as volcanoes, canyons, badlands mesas, karst towers, Yellowstone with geysers and Yosemite. They only appear where the terrain already suits them.
-- **Caves everywhere.** Caves run under every kind of ground, even inside a peak at Y 1500, with 36 cave biomes: andesite and tuff caves, fungal grottos, deep dark forests, molten caverns, glowworm grottos, giant geode halls, underground lakes, cenotes and natural cave formations. Vanilla's lush caves, deep dark and sulfur caves are in there too.
+- **97 new biomes, placed by climate.** Boreal forests, rainforests, cloud forests, redwoods, maple forests, rhododendron highlands, lavender fields, the Scottish Highlands, steppe, tundra, salt flats and glaciers, plus showpieces such as volcanoes, canyons, badlands mesas, rainbow mountains, karst towers, Yellowstone with geysers, Yosemite and the Isle of Skye. They only appear where the terrain already suits them.
+- **Caves everywhere.** Caves run under every kind of ground, even inside a peak at Y 1500, with 36 cave biomes: andesite and tuff caves, fungal grottos, deep dark forests, molten caverns, glowworm grottos, giant geode halls, ice caves with icicles and glowing ice crystals, underground lakes, cenotes and natural cave formations. Vanilla's lush caves, deep dark and sulfur caves are in there too.
 - **Vanilla structures fit in.** Villages sit on levelled ground, ancient cities in caverns big enough to hold them.
 - **Explore before you travel.** `/orogeny-explore` opens a live map of your world in the browser, and `/orogeny-find` takes you to the nearest biome, cave or landmark.
 
 ### Requirements
 
-- Minecraft 26.3, Fabric Loader 0.19.5+, Fabric API, Java 25
+- Minecraft 26.4, Fabric Loader 0.20.1+, Fabric API, Java 25
 - A GPU with about 2 GB of free VRAM (the CPU build works without one, but slowly except on Apple Silicon)
 - About 2.5 GB of extra RAM
 - An internet connection on first launch to download the terrain models (about 2.5 GB)

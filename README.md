@@ -1,6 +1,6 @@
 # Orogeny
 
-Orogeny is a Fabric mod for Minecraft 26.3 that generates realistic, AI-drawn terrain: whole continents, mountain ranges up to Y 2031, rivers that drain real watersheds, lakes, coasts and islands, caves under every kind of ground, and 85 new surface and cave biomes, all built from vanilla blocks.
+Orogeny is a Fabric mod for Minecraft 26.4 that generates realistic, AI-drawn terrain: whole continents, mountain ranges up to Y 2031, rivers that drain real watersheds, lakes, coasts and islands, caves under every kind of ground, and 97 new surface and cave biomes, all built from vanilla blocks.
 
 The terrain itself comes from [Terrain Diffusion](https://github.com/xandergos/terrain-diffusion-mc) by xandergos (SIGGRAPH 2026), a diffusion model trained on real elevation data. Orogeny is a fork of that mod (MIT licensed) that builds a full world on top of it.
 
@@ -28,7 +28,7 @@ The CPU build works everywhere but is slow except on Apple Silicon.
 
 ## Requirements
 
-- Minecraft 26.3 with [Fabric Loader](https://fabricmc.net/) 0.19.5+ and [Fabric API](https://modrinth.com/mod/fabric-api)
+- Minecraft 26.4 with [Fabric Loader](https://fabricmc.net/) 0.20.1+ and [Fabric API](https://modrinth.com/mod/fabric-api)
 - Java 25 or newer
 - A GPU with about 2 GB of free VRAM (2.5 GB to keep all three models loaded, see `inference.offload_models`)
 - About 2.5 GB of extra RAM for the models (raise Minecraft's memory allocation if needed)
@@ -116,7 +116,7 @@ The build needs Java 25 and an internet connection (it fetches the pinned model 
 ./gradlew buildAll               # all three
 ```
 
-Jars appear in `build/libs/` as `orogeny-<version>-<build>+26.3.jar`. The windows build uses `libs/onnxruntime-dml.jar` from this repository; see the [ONNX Runtime build docs](https://onnxruntime.ai/docs/build/inferencing.html) and the [DirectML requirements](https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html#build) to build it yourself.
+Jars appear in `build/libs/` as `orogeny-<version>-<build>+26.4.jar`. The windows build uses `libs/onnxruntime-dml.jar` from this repository; see the [ONNX Runtime build docs](https://onnxruntime.ai/docs/build/inferencing.html) and the [DirectML requirements](https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html#build) to build it yourself.
 
 ## Credits and license
 

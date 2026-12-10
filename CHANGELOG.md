@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0 (Minecraft 26.4)
+
+Orogeny now runs on Minecraft 26.4 (the Deep Freeze drop) with Fabric Loader 0.20.1+ and Fabric API 0.169.3+26.4. This release also includes the river, lake and biome changes listed under 1.0.7.
+
+### Ice caves
+- Icy caves now look like vanilla 26.4's ice caves, at Orogeny's scale: walls of packed ice with calcite bands, clusters of icicles hanging from the ceilings, large packed-ice icicles in the big chambers, glowing ice crystals as the only light (no glow lichen), snow patches and brittle-ice crevasses over water. They use vanilla's ice cave ores (no dirt or granite), water and fog colours, and spawns, so strays and frostbites appear there.
+- Frostbites and strays also spawn in Orogeny's cold surface biomes that are based on vanilla's snowy ones.
+
+### More colourful biomes
+- New biomes: jacaranda grove, rhododendron highland, maple forest, lavender fields, desert superbloom, alpine meadow, orchid swamp, rainbow mountains, travertine terraces, and a Scottish family: Southern Uplands, Highlands and Isle of Skye.
+- Rainbow mountains are high, cold, dry ranges banded in many colours of terracotta, vast when they appear but slightly rarer than the badlands mesas.
+- Travertine terraces are white calcite steps holding shallow turquoise pools, in a few spots inside geothermal basins, Yellowstone and karst.
+- Isle of Skye has dark jagged ridges, basalt columns on low sea cliffs and turquoise streams; below its escarpments (and rarely in the Highlands) the ground is a landslip of grassy knolls, flat-topped blocks and dark rock spires, like the Quiraing.
+- New colours for existing biomes: rusty autumn tundra with red shrubs, olive-brown moorland with clumps of purple heather, orange-brown bogs with tea-coloured water, golden steppe and prairie, turquoise lakes by glaciers and the treeline, pink brine on salt flats, silvery olive Mediterranean scrub.
+
+Make a new world for 26.4: worlds from 1.0.x won't line up with newly generated chunks.
+
 ## 1.0.7 (Minecraft 26.3)
 
 ### Rivers and lakes
