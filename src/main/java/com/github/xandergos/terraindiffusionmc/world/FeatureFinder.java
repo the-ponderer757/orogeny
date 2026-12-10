@@ -12,7 +12,7 @@ import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -102,14 +102,14 @@ public final class FeatureFinder {
                 .requires(CommandAccess.REQUIREMENT)
                 .then(literal("cave")
                         .then(argument("name", StringArgument.word())
-                                .suggests((ctx, builder) -> SuggestionContext.suggest(CAVES.keySet(), builder))
+                                .suggests(new SuggestLiteralString(java.util.List.copyOf(CAVES.keySet())).toBrigadier())
                                 .executes(FeatureFinder::executeCave)))
                 .then(literal("biome")
                         .then(argument("name", StringArgument.word())
-                                .suggests((ctx, builder) -> SuggestionContext.suggest(BIOMES.keySet(), builder))
+                                .suggests(new SuggestLiteralString(java.util.List.copyOf(BIOMES.keySet())).toBrigadier())
                                 .executes(FeatureFinder::executeBiome)))
                 .then(argument("feature", StringArgument.word())
-                        .suggests((ctx, builder) -> SuggestionContext.suggest(KINDS.keySet(), builder))
+                        .suggests(new SuggestLiteralString(java.util.List.copyOf(KINDS.keySet())).toBrigadier())
                         .executes(FeatureFinder::execute)));
     }
 
